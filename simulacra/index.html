@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIMULACRA — Psychology of the Simulated Mind</title>
+  <meta name="description" content="The matrix is in your head. A psychology lab for the simulated world: test your perceptual lag, see how cognitive biases are exploited, audit how plugged-in you are, and open the files on the experiments that show how easily the self gets rewritten.">
+  <meta name="theme-color" content="#050807">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050807'/%3E%3Crect x='15' y='15' width='14' height='14' rx='3' fill='%233DFFA2'/%3E%3Crect x='35' y='15' width='14' height='14' rx='3' fill='%233DFFA2' opacity='.35'/%3E%3Crect x='15' y='35' width='14' height='14' rx='3' fill='%233DFFA2' opacity='.35'/%3E%3Crect x='35' y='35' width='14' height='14' rx='3' fill='%23E6FF4D'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+  <a class="skip-link" href="#perception">Skip to content</a>
+
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="cursor" id="cursor" aria-hidden="true"><i></i></div>
+
+  <!-- Header -->
+  <header class="site-header" id="siteHeader">
+    <a class="brand" href="#top" aria-label="SIMULACRA — back to top">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+          <rect x="4" y="4" width="12" height="12" rx="2.5" fill="currentColor"/>
+          <rect x="20" y="4" width="12" height="12" rx="2.5" fill="currentColor" opacity=".35"/>
+          <rect x="4" y="20" width="12" height="12" rx="2.5" fill="currentColor" opacity=".35"/>
+          <rect x="20" y="20" width="12" height="12" rx="2.5" fill="#E6FF4D"/>
+        </svg>
+      </span>
+      <span class="brand-text">SIMULACRA<small>Psychology of the simulated mind</small></span>
+    </a>
+
+    <nav class="desk-nav" aria-label="Primary">
+      <a href="#perception" data-nav="perception">Perception</a>
+      <a href="#biases" data-nav="biases">Biases</a>
+      <a href="#audit" data-nav="audit">Audit</a>
+      <a href="#experiments" data-nav="experiments">Experiments</a>
+      <a href="#decompress" data-nav="decompress">Decompress</a>
+    </nav>
+
+    <div class="header-right">
+      <span class="sys-pill"><i></i>Render stable</span>
+      <a class="btn btn-primary btn-small" href="#audit">Run the audit</a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+    <nav aria-label="Mobile">
+      <a href="#perception"><span>01</span>Perception</a>
+      <a href="#biases"><span>02</span>Biases</a>
+      <a href="#audit"><span>03</span>Autonomy audit</a>
+      <a href="#experiments"><span>04</span>Experiments</a>
+      <a href="#decompress"><span>05</span>Decompress</a>
+    </nav>
+    <div class="mobile-menu-foot">
+      <span>Signal 11 Mbit/s</span><span>Bandwidth 50 bit/s</span><span>Lag 0.2 s</span>
+    </div>
+  </div>
+
+  <main id="top">
+
+    <!-- ============================== HERO ============================== -->
+    <section class="hero" id="hero">
+      <canvas id="rain" class="rain" aria-hidden="true"></canvas>
+      <div class="hero-fade" aria-hidden="true"></div>
+
+      <div class="hero-inner wrap">
+        <div class="hero-copy">
+          <div class="hero-kicker"><span class="k-dot"></span>Field guide 01 — psychology of the simulated mind</div>
+          <h1 class="hero-title">
+            <span class="line">The</span>
+            <span class="line">matrix</span>
+            <span class="line">is in your</span>
+            <span class="line"><em class="glitch-word" data-text="head.">head.</em></span>
+          </h1>
+          <p class="hero-sub">Your brain renders reality from a delayed, incomplete feed — then calls the render “the truth”. This is a field guide to the code, the glitches, and how to get a little of your attention back.</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary btn-lg" href="#perception">
+              Test your lag
+              <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
+            </a>
+            <a class="btn btn-ghost btn-lg" href="#audit">Take the autonomy audit</a>
+          </div>
+          <dl class="hero-stats">
+            <div><dt>~11 Mbit/s</dt><dd>Sensory input hitting your senses</dd></div>
+            <div><dt>~50 bit/s</dt><dd>Conscious bandwidth, by one estimate</dd></div>
+            <div><dt>~0.2 s</dt><dd>Visual lag you never notice</dd></div>
+          </dl>
+        </div>
+
+        <div class="hero-visual">
+          <div class="scan-card">
+            <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+            <div class="scan-top">
+              <span><i class="live-dot"></i>Cortex.scan // live</span>
+              <span id="scanMeta">92 nodes</span>
+            </div>
+            <canvas id="brain" class="brain-canvas" role="img" aria-label="A live neural map: a network of glowing nodes shaped like a brain, with signals travelling along connections. Move your cursor over it to stimulate nearby nodes."></canvas>
+            <div class="scan-foot">
+              <span>Sync 97.4%</span>
+              <span>Prediction error 0.12</span>
+              <span class="hide-sm">Cursor = stimulus</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-cue" aria-hidden="true">
+        <span>Scroll to decompile</span>
+        <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4v12M5 11l5 5 5-5"/></svg>
+      </div>
+    </section>
+
+    <!-- Ticker -->
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <div class="ticker-group">
+          <span>Your eyes have a blind spot — the brain fills it in</span><i>◆</i>
+          <span>Memory is re-rendered every time you recall it</span><i>◆</i>
+          <span>You see a prediction, not the world</span><i>◆</i>
+          <span>~11,000,000 bits/s in · ~50 bits/s conscious</span><i>◆</i>
+          <span>The self is a story the brain keeps telling</span><i>◆</i>
+          <span>Attention is the only currency the matrix can’t print</span><i>◆</i>
+        </div>
+        <div class="ticker-group">
+          <span>Your eyes have a blind spot — the brain fills it in</span><i>◆</i>
+          <span>Memory is re-rendered every time you recall it</span><i>◆</i>
+          <span>You see a prediction, not the world</span><i>◆</i>
+          <span>~11,000,000 bits/s in · ~50 bits/s conscious</span><i>◆</i>
+          <span>The self is a story the brain keeps telling</span><i>◆</i>
+          <span>Attention is the only currency the matrix can’t print</span><i>◆</i>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================== 01 PERCEPTION ============================== -->
+    <section class="section" id="perception">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <span class="sec-label"><b>01</b> // Perception</span>
+          <span class="sec-meta">Latency bench · live in your browser</span>
+        </div>
+
+        <div class="split">
+          <div class="copy reveal">
+            <h2 class="display">You are living<br><span class="grad">0.2 seconds<br>in the past.</span></h2>
+            <p class="lead">Light reaches your eyes in nanoseconds. Turning that light into “now” takes your brain far longer — so it cheats. It builds a prediction of the next moment and shows you that instead.</p>
+            <p>What you experience as the present is really a edited highlight reel, stitched together from a delayed feed and your own expectations. The matrix isn’t somewhere else. It’s the rendering layer between the world and you.</p>
+            <ul class="fact-list">
+              <li>
+                <span>01</span>
+                <div><b>Perception is a prediction.</b> What you see is mostly your brain’s best guess, corrected by a thin trickle of data from the senses. When the guess and the data disagree, you get an illusion — or a hallucination.</div>
+              </li>
+              <li>
+                <span>02</span>
+                <div><b>The feed is lossy.</b> A blind spot the size of a fist, saccades that blank your vision several times a second, and change blindness that hides whole swaps. The brain quietly fills the gaps and never tells you.</div>
+              </li>
+              <li>
+                <span>03</span>
+                <div><b>The interface feels like the world.</b> A map that runs so smoothly you mistake it for the territory. Knowing that is the first crack in the code.</div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="lag-bench reveal">
+            <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+            <div class="bench-top">
+              <span><i class="live-dot"></i>Perception bench // test 01</span>
+              <span id="lagTrial">Trial 0 / 3</span>
+            </div>
+
+            <div class="lag-pad" id="lagPad" data-state="idle" tabindex="0" role="button" aria-label="Reaction test pad. Press Start, then click or press Space when the pad turns green.">
+              <div class="lag-idle">
+                <div class="lag-target" aria-hidden="true"><span></span></div>
+                <p class="lag-hint">Hit <kbd>Start</kbd>, then click the pad — or press <kbd>Space</kbd> — the instant it turns green.</p>
+              </div>
+              <div class="lag-wait" aria-hidden="true"><span class="wait-dot"></span><span>Wait for it…</span></div>
+              <div class="lag-signal" aria-hidden="true"><span>NOW</span></div>
+              <div class="lag-result">
+                <div class="lag-ms"><span id="lagMs">—</span><small>ms</small></div>
+                <p id="lagVerdict">Your brain took that long to render the moment.</p>
+              </div>
+              <div class="lag-early">
+                <span class="early-mark">!</span>
+                <p><b>Too soon.</b> Your motor cortex jumped the gun before the signal arrived. Wait for the green.</p>
+              </div>
+            </div>
+
+            <div class="bench-controls">
+              <button class="btn btn-primary btn-sm" id="lagStart" type="button">Start trial</button>
+              <button class="btn btn-ghost btn-sm" id="lagReset" type="button">Reset</button>
+            </div>
+
+            <div class="bench-stats">
+              <div><span>Last</span><b id="lagLast">—</b></div>
+              <div><span>Best</span><b id="lagBest">—</b></div>
+              <div><span>Average</span><b id="lagAvg">—</b></div>
+              <div><span>Typical</span><b>200–250 ms</b></div>
+            </div>
+            <p class="bench-note">The pad turns green after a random delay. Clicking early doesn’t count. Three trials gives you an average. Nothing leaves your device.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== 02 BIASES ============================== -->
+    <section class="section alt" id="biases">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <span class="sec-label"><b>02</b> // Biases</span>
+          <span class="sec-meta">8 known exploits · patch notes included</span>
+        </div>
+
+        <div class="sec-intro reveal">
+          <h2 class="display">Cognitive biases are<br><span class="grad">exploits in the code.</span></h2>
+          <p class="lead">Nobody hacked your brain. They just read the source. Each of these shortcuts usually helps you think fast — and each one is for sale.</p>
+        </div>
+
+        <div class="bias-grid">
+          <!-- BUG-01 -->
+          <article class="bias-card reveal">
+            <div class="bias-top"><span class="bug-id">BUG-01</span><span class="bug-tag">Belief</span></div>
+            <h3>Confirmation bias</h3>
+            <p class="bias-def">The mind accepts what it already predicted.</p>
+            <p class="bias-exploit"><span>Exploit</span>Feeds learn what you already believe and hand it back to you as “news”.</p>
+            <div class="bias-patch" id="patch-1" hidden><span>Patch</span>Ask: what evidence would change my mind? If nothing would, it isn’t a belief — it’s an identity.</div>
+            <button type="button" class="patch-toggle" aria-expanded="false" aria-controls="patch-1" data-toggle="patch-1"><span>Show patch</span><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
+          </article>
+          <!-- BUG-02 -->
+          <article class="bias-card reveal">
+            <div class="bias-top"><span class="bug-id">BUG-02</span><span class="bug-tag">Attention</span></div>
+            <h3>Availability heuristic</h3>
+            <p class="bias-def">What comes to mind easily feels true.</p>
+            <p class="bias-exploit"><span>Exploit</span>Rare, vivid, frightening things get wall-to-wall coverage. The ordinary gets none — and feels less real.</p>
+            <div class="bias-patch" id="patch-2" hidden><span>Patch</span>Ask for the base rate before the headline: how often does this actually happen?</div>
+            <button type="button" class="patch-toggle" aria-expanded="false" aria-controls="patch-2" data-toggle="patch-2"><span>Show patch</span><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
+          </article>
+          <!-- BUG-03 -->
+          <article class="bias-card reveal">
+            <div class="bias-top"><span class="bug-id">BUG-03</span><span class="bug-tag">Value</span></div>
+            <h3>Anchoring</h3>
+            <p class="bias-def">The first number sets the scale for every number after it.</p>
+            <p class="bias-exploit"><span>Exploit</span>“Was $299, now $149.” The $299 is fiction — and it still moves your wallet.</p>
+            <div class="bias-patch" id="patch-3" hidden><span>Patch</span>Decide what something is worth to you before you look at the price.</div>
+            <button type="button" class="patch-toggle" aria-expanded="false" aria-controls="patch-3" data-toggle="patch-3"><span>Show patch</span><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
+          </article>
+          <!-- BUG-04 -->
+          <article class="bias-card reveal">
+            <div class="bias-top"><span class="bug-id">BUG-04</span><span class="bug-tag">Belief</span></div>
+            <h3>Dunning–Kruger effect</h3>
+            <p class="bias-def">Confidence rises faster than competence.</p>
+            <p class="bias-exploit"><span>Exploit</span>The loudest voice in the feed rarely tracks how much it actually knows.</p>
+            <div class="bias-patch" id="patch-4" hidden><span>Patch</span>Track calibration, not confidence: how often were you actually right?</div>
+            <button type="button" class="patch-toggle" aria-expanded="false" aria-controls="patch-4" data-toggle="patch-4"><span>Show patch</span><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
+          </article>
+          <!-- BUG-05 -->
+          <article class="bias-card reveal">
+            <div class="bias-top"><span class="bug-id">BUG-05</span><span class="bug-tag">Social</span></div>
+            <h3>Fundamental attribution error</h3>
+            <p class="bias-def">Their behaviour is who they are; your behaviour is what happened to you.</p>
+            <p class="bias-exploit"><span>Exploit</span>Outrage clips cut the situation out of the frame on purpose.</p>
+            <div class="bias-patch" id="patch-5" hidden><span>Patch</span>Ask: what situation would make anyone do this? Then look for the part of the scene that got cropped.</div>
+            <button type="button" class="patch-toggle" aria-expanded="false" aria-controls="patch-5" data-toggle="patch-5"><span>Show patch</span><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
+          </article>
+          <!-- BUG-06 -->
+          <article class="bias-card reveal">
+            <div class="bias-top"><span class="bug-id">BUG-06</span><span class="bug-tag">Value</span></div>
+            <h3>Sunk cost fallacy</h3>
+            <p class="bias-def">You defend what you’ve already paid for.</p>
+            <p class="bias-exploit"><span>Exploit</span>Streaks, subscriptions and “you’ve come this far” keep you in rooms you would never enter today.</p>
+            <div class="bias-patch" id="patch-6" hidden><span>Patch</span>Decide from zero: if I weren’t already in, would I start today?</div>
+            <button type="button" class="patch-toggle" aria-expanded="false" aria-controls="patch-6" data-toggle="patch-6"><span>Show patch</span><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
+          </article>
+          <!-- BUG-07 -->
+          <article class="bias-card reveal">
+            <div class="bias-top"><span class="bug-id">BUG-07</span><span class="bug-tag">Attention</span></div>
+            <h3>Frequency illusion</h3>
+            <p class="bias-def">Once you notice something, it seems to be everywhere.</p>
+            <p class="bias-exploit"><span>Exploit</span>Targeted ads feel like mind-reading — you only started noticing them yesterday.</p>
+            <div class="bias-patch" id="patch-7" hidden><span>Patch</span>Notice the noticing. Ask: did the world change, or did my filter?</div>
+            <button type="button" class="patch-toggle" aria-expanded="false" aria-controls="patch-7" data-toggle="patch-7"><span>Show patch</span><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
+          </article>
+          <!-- BUG-08 -->
+          <article class="bias-card reveal">
+            <div class="bias-top"><span class="bug-id">BUG-08</span><span class="bug-tag">Social</span></div>
+            <h3>Halo effect</h3>
+            <p class="bias-def">One good trait paints everything else.</p>
+            <p class="bias-exploit"><span>Exploit</span>Charisma, beauty and confidence get read as honesty and competence.</p>
+            <div class="bias-patch" id="patch-8" hidden><span>Patch</span>Score each trait on its own line. Attractive is not the same as correct.</div>
+            <button type="button" class="patch-toggle" aria-expanded="false" aria-controls="patch-8" data-toggle="patch-8"><span>Show patch</span><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== 03 AUDIT ============================== -->
+    <section class="section" id="audit">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <span class="sec-label"><b>03</b> // Autonomy audit</span>
+          <span class="sec-meta">8 statements · ~90 seconds · nothing stored</span>
+        </div>
+
+        <div class="split audit-split">
+          <div class="copy reveal">
+            <h2 class="display">How plugged in<br><span class="grad">are you, really?</span></h2>
+            <p class="lead">Four dials decide how much of your behaviour is yours: how hard your brain hunts for patterns, how tightly habit loops hold you, how much agency you feel, and how well you can anchor to what’s actually happening.</p>
+            <p>Answer instinctively. There are no right answers — only a reading of where you’re running on autopilot. Your result is computed in the browser and never leaves this page.</p>
+            <ul class="mini-notes">
+              <li><span>01</span>Pattern-seeking — connecting dots that aren’t there</li>
+              <li><span>02</span>Conditioning — habits that run without a decision</li>
+              <li><span>03</span>Agency — the feeling that you’re the one choosing</li>
+              <li><span>04</span>Anchoring — noticing what’s real before it hijacks you</li>
+            </ul>
+          </div>
+
+          <div class="audit-panel reveal" id="auditApp">
+            <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+            <!-- rendered by app.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== 04 EXPERIMENTS ============================== -->
+    <section class="section alt" id="experiments">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <span class="sec-label"><b>04</b> // Experiments</span>
+          <span class="sec-meta">6 files from the archive · open at will</span>
+        </div>
+
+        <div class="sec-intro reveal">
+          <h2 class="display">Field logs from<br><span class="grad">inside the simulation.</span></h2>
+          <p class="lead">The scariest findings in psychology aren’t about broken people. They’re about ordinary people running ordinary code in situations that rewrite it.</p>
+        </div>
+
+        <div class="exp-grid">
+          <!-- LOG-01 -->
+          <article class="exp-card reveal">
+            <button class="exp-head" type="button" aria-expanded="false" aria-controls="expb-1" data-exp="expb-1">
+              <span class="exp-top"><span class="exp-id">LOG-01</span><span class="exp-year">1951</span></span>
+              <span class="exp-title">Asch conformity lines</span>
+              <span class="exp-stat"><b>75%</b><small>went along with a confident crowd at least once</small></span>
+              <span class="exp-more"><span>Open file</span><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></span>
+            </button>
+            <div class="exp-body" id="expb-1"><div class="exp-inner">
+              <p class="exp-what">Participants judged which of three lines matched a reference line — a task so easy it felt like a trick. Seven actors in the room first gave the same wrong answer. Around three-quarters of real participants agreed with them at least once; on roughly a third of trials they denied the evidence of their own eyes.</p>
+              <p class="exp-read"><span>Simulation reading</span>“The matrix rarely needs to hack you directly. A confident crowd is enough to overwrite your own eyes.”</p>
+              <p class="exp-caveat"><span>Caveat</span>Small samples and a single task; conformity rates vary by culture and situation. The direction of the effect has held up.</p>
+            </div></div>
+          </article>
+
+          <!-- LOG-02 -->
+          <article class="exp-card reveal">
+            <button class="exp-head" type="button" aria-expanded="false" aria-controls="expb-2" data-exp="expb-2">
+              <span class="exp-top"><span class="exp-id">LOG-02</span><span class="exp-year">1961</span></span>
+              <span class="exp-title">Milgram’s obedience study</span>
+              <span class="exp-stat"><b>65%</b><small>went all the way to the final 450-volt switch</small></span>
+              <span class="exp-more"><span>Open file</span><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></span>
+            </button>
+            <div class="exp-body" id="expb-2"><div class="exp-inner">
+              <p class="exp-what">A “learner” in the next room protested, then went silent. A calm man in a lab coat asked the participant to keep going. About two-thirds obeyed to the final switch — while visibly distressed — because someone in authority took responsibility for the decision.</p>
+              <p class="exp-read"><span>Simulation reading</span>“Authority is root access. A lab coat and a calm voice can route around your conscience — which is why systems dress decisions up as orders.”</p>
+              <p class="exp-caveat"><span>Caveat</span>The ethics and exact numbers are still debated. The core finding — ordinary people obey under structured pressure — has been replicated across many settings.</p>
+            </div></div>
+          </article>
+
+          <!-- LOG-03 -->
+          <article class="exp-card reveal">
+            <button class="exp-head" type="button" aria-expanded="false" aria-controls="expb-3" data-exp="expb-3">
+              <span class="exp-top"><span class="exp-id">LOG-03</span><span class="exp-year">1938</span></span>
+              <span class="exp-title">Skinner’s variable rewards</span>
+              <span class="exp-stat"><b>?</b><small>the schedule your feed actually runs on</small></span>
+              <span class="exp-more"><span>Open file</span><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></span>
+            </button>
+            <div class="exp-body" id="expb-3"><div class="exp-inner">
+              <p class="exp-what">Pigeons pecked a key for food. When every peck paid out, they slowed down once the food stopped. When payouts came after an unpredictable number of pecks, they kept going fastest and longest of all — a variable-ratio schedule. Slot machines use the same code.</p>
+              <p class="exp-read"><span>Simulation reading</span>“Pull-to-refresh is a slot machine. Because the reward is unpredictable, the next pull feels almost certainly due. You are not weak; the schedule is engineered.”</p>
+              <p class="exp-caveat"><span>Caveat</span>Pigeons are not people — but the same schedule produces the same persistence in human gambling and social feeds.</p>
+            </div></div>
+          </article>
+
+          <!-- LOG-04 -->
+          <article class="exp-card reveal">
+            <button class="exp-head" type="button" aria-expanded="false" aria-controls="expb-4" data-exp="expb-4">
+              <span class="exp-top"><span class="exp-id">LOG-04</span><span class="exp-year">1974</span></span>
+              <span class="exp-title">Loftus &amp; Palmer: the words that rewrite memory</span>
+              <span class="exp-stat"><b>32%</b><small>“remembered” broken glass that was never in the film</small></span>
+              <span class="exp-more"><span>Open file</span><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></span>
+            </button>
+            <div class="exp-body" id="expb-4"><div class="exp-inner">
+              <p class="exp-what">People watched the same film of a car crash, then were asked how fast the cars were going when they “smashed” into each other — or “hit” each other. The “smashed” group estimated higher speeds, and a week later were more than twice as likely to report broken glass that wasn’t in the film.</p>
+              <p class="exp-read"><span>Simulation reading</span>“Memory is not a recording. It is re-rendered every time you open it — and the words you hear are an input to the render.”</p>
+              <p class="exp-caveat"><span>Caveat</span>Effect sizes are modest and contested in detail; the broad point — memory is reconstructive — is well established.</p>
+            </div></div>
+          </article>
+
+          <!-- LOG-05 -->
+          <article class="exp-card reveal">
+            <button class="exp-head" type="button" aria-expanded="false" aria-controls="expb-5" data-exp="expb-5">
+              <span class="exp-top"><span class="exp-id">LOG-05</span><span class="exp-year">1971</span></span>
+              <span class="exp-title">Stanford Prison Experiment</span>
+              <span class="exp-stat"><b>6 days</b><small>before the mock prison was shut down</small></span>
+              <span class="exp-more"><span>Open file</span><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></span>
+            </button>
+            <div class="exp-body" id="expb-5"><div class="exp-inner">
+              <p class="exp-what">College students were randomly assigned to be guards or prisoners in a mock prison in a basement. Within days the guards were harsh and the prisoners passive or rebellious; the study was halted after six days instead of two weeks.</p>
+              <p class="exp-read"><span>Simulation reading</span>“Give someone a role and the role starts running them. Situations can write behaviour faster than character does.”</p>
+              <p class="exp-caveat"><span>Caveat</span>Seriously critiqued: guards were coached and nudged toward drama. The deeper lesson may be about demand characteristics — people performing the story the situation tells them — which is another matrix effect entirely.</p>
+            </div></div>
+          </article>
+
+          <!-- LOG-06 -->
+          <article class="exp-card reveal">
+            <button class="exp-head" type="button" aria-expanded="false" aria-controls="expb-6" data-exp="expb-6">
+              <span class="exp-top"><span class="exp-id">LOG-06</span><span class="exp-year">1973</span></span>
+              <span class="exp-title">Rosenhan: being sane in insane places</span>
+              <span class="exp-stat"><b>19 days</b><small>average hospital stay after one made-up symptom</small></span>
+              <span class="exp-more"><span>Open file</span><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></span>
+            </button>
+            <div class="exp-body" id="expb-6"><div class="exp-inner">
+              <p class="exp-what">Eight mentally healthy researchers told a psychiatric hospital they heard a voice saying “empty”, “hollow”, “thud”. All were admitted. Once inside they behaved normally — and their note-taking, pacing and questions were read as symptoms. Not one was exposed as a fake before discharge.</p>
+              <p class="exp-read"><span>Simulation reading</span>“The system sees the label, not the person. Once the story is ‘patient’, everything you do starts confirming it.”</p>
+              <p class="exp-caveat"><span>Caveat</span>A later follow-up by Rosenhan has been criticised as fabricated; the original study is still taught for its core point about labelling — with caution.</p>
+            </div></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== 05 DECOMPRESS ============================== -->
+    <section class="section" id="decompress">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <span class="sec-label"><b>05</b> // Decompress</span>
+          <span class="sec-meta">Two tools · works offline · no account</span>
+        </div>
+
+        <div class="sec-intro reveal">
+          <h2 class="display">Exit the render<br><span class="grad">for sixty seconds.</span></h2>
+          <p class="lead">Awareness is a door, not a destination. When the feed, the feed’s feed, and your own thoughts get loud, use these two pieces of firmware to come back to the present.</p>
+        </div>
+
+        <div class="debug-grid">
+          <div class="debug-card reveal">
+            <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+            <div class="dbg-top"><span>Module A // Breath pacer</span><span>4 · 4 · 6</span></div>
+            <div class="breath-stage">
+              <div class="breath-rings" aria-hidden="true"><i></i><i></i><i></i></div>
+              <div class="breath-circle" id="breathCircle">
+                <span class="breath-phase" id="breathPhase">Ready</span>
+                <b class="breath-count" id="breathCount">4-4-6</b>
+              </div>
+            </div>
+            <p class="dbg-desc">Inhale for 4 seconds, hold for 4, exhale for 6. A longer exhale nudges the nervous system toward “safe”. Follow the circle — or just read the phase.</p>
+            <div class="dbg-actions">
+              <button class="btn btn-primary btn-sm" id="breathBtn" type="button">Start breathing</button>
+              <span class="dbg-timer" id="breathRounds">0 cycles</span>
+            </div>
+          </div>
+
+          <div class="debug-card reveal">
+            <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+            <div class="dbg-top"><span>Module B // Grounding</span><span id="groundCount">0 / 15</span></div>
+            <p class="dbg-desc">The 5-4-3-2-1 method. Name each thing — out loud or in your head — and tap the row every time you find one.</p>
+            <div class="ground-list" id="groundList">
+              <button class="ground-row" type="button" data-target="5" data-label="see">
+                <span class="g-num">5</span><span class="g-label">things you can <b>see</b></span><span class="g-pips" aria-hidden="true"></span>
+              </button>
+              <button class="ground-row" type="button" data-target="4" data-label="touch">
+                <span class="g-num">4</span><span class="g-label">things you can <b>touch</b></span><span class="g-pips" aria-hidden="true"></span>
+              </button>
+              <button class="ground-row" type="button" data-target="3" data-label="hear">
+                <span class="g-num">3</span><span class="g-label">things you can <b>hear</b></span><span class="g-pips" aria-hidden="true"></span>
+              </button>
+              <button class="ground-row" type="button" data-target="2" data-label="smell">
+                <span class="g-num">2</span><span class="g-label">things you can <b>smell</b></span><span class="g-pips" aria-hidden="true"></span>
+              </button>
+              <button class="ground-row" type="button" data-target="1" data-label="taste">
+                <span class="g-num">1</span><span class="g-label">thing you can <b>taste</b></span><span class="g-pips" aria-hidden="true"></span>
+              </button>
+            </div>
+            <div class="ground-bar" aria-hidden="true"><span id="groundBar"></span></div>
+            <div class="dbg-actions">
+              <button class="btn btn-ghost btn-sm" id="groundReset" type="button">Reset</button>
+              <span class="dbg-timer" id="groundMsg">Start with five things you can see.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================== FOOTER ============================== -->
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="#top" aria-label="SIMULACRA — back to top">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 36 36" width="30" height="30" fill="none">
+                <rect x="4" y="4" width="12" height="12" rx="2.5" fill="currentColor"/>
+                <rect x="20" y="4" width="12" height="12" rx="2.5" fill="currentColor" opacity=".35"/>
+                <rect x="4" y="20" width="12" height="12" rx="2.5" fill="currentColor" opacity=".35"/>
+                <rect x="20" y="20" width="12" height="12" rx="2.5" fill="#E6FF4D"/>
+              </svg>
+            </span>
+            <span class="brand-text">SIMULACRA<small>Psychology of the simulated mind</small></span>
+          </a>
+          <p>A science-flavoured mirror, not a clinical tool. Every effect described here is real research, simplified for the page. Nothing you do here is stored or sent anywhere.</p>
+        </div>
+        <nav class="footer-col" aria-label="Explore">
+          <h4>Explore</h4>
+          <a href="#perception">Perception</a>
+          <a href="#biases">Biases</a>
+          <a href="#audit">Autonomy audit</a>
+        </nav>
+        <nav class="footer-col" aria-label="More">
+          <h4>More</h4>
+          <a href="#experiments">Experiment files</a>
+          <a href="#decompress">Decompress</a>
+          <a href="#top">Back to top ↑</a>
+        </nav>
+        <div class="footer-col footer-note">
+          <h4>If the render glitches</h4>
+          <p>If you’re struggling, talk to a real human professional — one outside the simulation, ideally. This page can’t diagnose anything, and it isn’t trying to.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 SIMULACRA · v1.0</span>
+        <span class="footer-status"><i class="live-dot"></i>Render stable · 0 cookies · 0 trackers</span>
+        <span>Built as a mirror</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

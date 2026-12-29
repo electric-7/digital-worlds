@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ne" data-theme="home">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>सेतु — म्याट्रिक्स र वास्तविकताको बीच</title>
+<meta name="description" content="SETU — four worlds between Matrix and Reality: Matrix Rain, Nature, Soul and Freedom. A bilingual (नेपाली / English) interactive experience with living backgrounds.">
+<meta name="theme-color" content="#05070b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305070b'/%3E%3Cpath d='M10 44 Q32 14 54 44' fill='none' stroke='%234dffa6' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='24' r='5' fill='%23ffd27a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<button type="button" class="skip-link" id="skipLink">Skip to content</button>
+<canvas id="stage" class="stage" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
+
+<header class="hdr" id="hdr">
+  <div class="hdr-in">
+    <a class="brand" id="brand" href="#/" aria-label="Setu">
+      <svg class="brand-mark" viewBox="0 0 40 24" aria-hidden="true">
+        <path d="M2 21 Q20 3 38 21" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M9 21v-5M20 9.5V21M31 21v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".65"/>
+      </svg>
+      <span class="brand-name" id="brandName">सेतु</span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Worlds"></nav>
+    <div class="hdr-tools">
+      <button type="button" class="back-btn" id="backBtn" hidden>
+        <span class="bb-arrow" aria-hidden="true">←</span><span class="bb-text" id="backText">पछाडि</span>
+      </button>
+      <div class="lang" id="langWrap" role="group" aria-label="Language">
+        <button type="button" class="lang-btn" id="langNe" data-lang="ne" lang="ne">नेपाली</button>
+        <button type="button" class="lang-btn" id="langEn" data-lang="en" lang="en">EN</button>
+      </div>
+      <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mmenu" aria-label="Menu"><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<div class="mmenu" id="mmenu">
+  <nav class="mm-links" id="mmLinks" aria-label="Menu"></nav>
+</div>
+
+<main id="app" tabindex="-1"></main>
+
+<footer class="ftr">
+  <div class="wrap ftr-in">
+    <p class="ftr-note" id="ftrNote"></p>
+    <div class="ftr-links">
+      <a class="ftr-a" id="ftrUniverse" href="../matrix-reality/index.html"></a>
+      <button type="button" class="ftr-a linkbtn" id="topBtn"></button>
+    </div>
+  </div>
+</footer>
+
+<noscript><div class="noscript">सेतु चलाउन JavaScript चाहिन्छ। · Setu needs JavaScript to paint its four worlds.</div></noscript>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+/* Local bundled fonts — no network needed at runtime */
+@font-face{font-family:'Syne';font-style:normal;font-weight:200 900;font-display:swap;src:url('./syne.woff2') format('woff2');}
+@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:100 700;font-display:swap;src:url('./plex-sans.woff2') format('woff2');}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:100 700;font-display:swap;src:url('./plex-mono.woff2') format('woff2');}

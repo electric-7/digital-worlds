@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AETHER — Deep-Space Signal Archive</title>
+  <meta name="description" content="AETHER is a deep-space listening array decoding the quietest signals in the galaxy — one pulse, one pattern, one impossible message at a time.">
+  <meta name="theme-color" content="#04050b">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2304050b'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%236EE7F9'/%3E%3Cellipse cx='32' cy='32' rx='25' ry='9' fill='none' stroke='%238C6BFF' stroke-width='2.5' transform='rotate(-24 32 32)'/%3E%3Ccircle cx='52' cy='22' r='3' fill='%23FFB454'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+  <!-- Boot sequence -->
+  <div class="boot" id="boot" aria-hidden="true">
+    <div class="boot-inner">
+      <div class="boot-mark">
+        <svg viewBox="0 0 48 48" width="44" height="44" fill="none">
+          <circle cx="24" cy="24" r="8" fill="#6EE7F9"/>
+          <ellipse cx="24" cy="24" rx="20" ry="7" stroke="#8C6BFF" stroke-width="1.6" transform="rotate(-24 24 24)"/>
+          <circle cx="40" cy="16" r="2.4" fill="#FFB454"/>
+        </svg>
+      </div>
+      <div class="boot-word">AETHER</div>
+      <div class="boot-line">ESTABLISHING UPLINK<span class="boot-dots"><i>.</i><i>.</i><i>.</i></span></div>
+      <div class="boot-bar"><span id="bootBar"></span></div>
+      <div class="boot-pct" id="bootPct">00%</div>
+    </div>
+  </div>
+
+  <div class="cursor" id="cursor" aria-hidden="true"></div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <canvas class="starfield" id="starfield" aria-hidden="true"></canvas>
+
+  <a class="skip-link" href="#mission">Skip to content</a>
+
+  <!-- Header -->
+  <header class="site-header" id="siteHeader">
+    <a class="brand" href="#top" aria-label="AETHER — back to top">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="34" height="34" fill="none">
+          <circle cx="20" cy="20" r="6.5" fill="currentColor"/>
+          <ellipse cx="20" cy="20" rx="16.5" ry="5.6" stroke="#8C6BFF" stroke-width="1.5" transform="rotate(-24 20 20)"/>
+          <circle cx="33.4" cy="13.4" r="2" fill="#FFB454"/>
+        </svg>
+      </span>
+      <span class="brand-text">AETHER<small>Deep-Space Signal Archive</small></span>
+    </a>
+
+    <nav class="desk-nav" aria-label="Primary">
+      <a href="#mission" data-nav="mission">Mission</a>
+      <a href="#signals" data-nav="signals">Signals</a>
+      <a href="#array" data-nav="array">The Array</a>
+      <a href="#log" data-nav="log">Log</a>
+      <a href="#terminal" data-nav="terminal">Terminal</a>
+    </nav>
+
+    <div class="header-right">
+      <span class="live-pill"><i></i>Array online</span>
+      <a class="btn btn-primary btn-small" href="#uplink">Open uplink</a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+    <nav aria-label="Mobile">
+      <a href="#mission"><span>01</span>Mission</a>
+      <a href="#signals"><span>02</span>Signals</a>
+      <a href="#array"><span>03</span>The Array</a>
+      <a href="#log"><span>04</span>Log</a>
+      <a href="#terminal"><span>05</span>Terminal</a>
+      <a href="#uplink"><span>06</span>Open uplink</a>
+    </nav>
+    <div class="mobile-menu-foot">
+      <span>RA 14h 29m 43s</span><span>DEC −62° 40′ 46″</span>
+    </div>
+  </div>
+
+  <main id="top">
+
+    <!-- HERO -->
+    <section class="hero" id="hero">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="hero-kicker"><span class="pulse-dot"></span>Aether Array · Sector 7 · Listening since 2031</div>
+          <h1 class="hero-title">
+            <span class="line">Somewhere,</span>
+            <span class="line">something is</span>
+            <span class="line"><em class="glow-word" data-text="still calling.">still calling.</em></span>
+          </h1>
+          <p class="hero-sub">AETHER is a deep-space listening array decoding the quietest signals in the galaxy — one pulse, one pattern, one impossible message at a time.</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary btn-lg" href="#signals">
+              Explore the signals
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
+            </a>
+            <a class="btn btn-ghost btn-lg" href="#terminal">
+              <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4-4 4M11 14h5"/></svg>
+              Open terminal
+            </a>
+          </div>
+          <dl class="hero-readout">
+            <div><dt>Receiver</dt><dd>144 / 144</dd></div>
+            <div><dt>Band</dt><dd>1.420 GHz</dd></div>
+            <div><dt>Next pass</dt><dd id="nextPass">00:04:17</dd></div>
+          </dl>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="orb-stage">
+            <div class="orb-halo"></div>
+            <div class="orbit orbit-a"><div class="orbit-spin"><i class="orbit-dot"></i></div></div>
+            <div class="orbit orbit-b"><div class="orbit-spin"><i class="orbit-dot"></i></div></div>
+            <div class="orbit orbit-c"><div class="orbit-spin"><i class="orbit-dot"></i></div></div>
+            <div class="orb">
+              <div class="orb-band"></div>
+              <div class="orb-sheen"></div>
+              <div class="orb-meridian"></div>
+            </div>
+            <span class="hud-tag tag-1">RA 14h 29m 43s</span>
+            <span class="hud-tag tag-2">DEC −62° 40′ 46″</span>
+            <span class="hud-tag tag-3"><i></i>Lock 98.4%</span>
+            <span class="hud-tag tag-4">AET-0417 · Repeating</span>
+            <span class="hud-cross cross-1">+</span>
+            <span class="hud-cross cross-2">+</span>
+            <span class="hud-cross cross-3">+</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-strip">
+        <div class="hero-strip-label"><span class="rec-dot"></span>Live feed · 1.420 GHz</div>
+        <canvas id="heroWave" class="hero-wave" aria-hidden="true"></canvas>
+        <div class="hero-strip-meta">SNR 41.2 dB · drift 0.0003 Hz</div>
+      </div>
+    </section>
+
+    <!-- TICKER -->
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track" id="tickerTrack">
+        <div class="ticker-group">
+          <span>AET-0417 · Repeating pulse</span><i>◆</i>
+          <span>1.420 GHz · Kepler-452b</span><i>◆</i>
+          <span>47 signals still unresolved</span><i>◆</i>
+          <span>Array online · 144 receivers nominal</span><i>◆</i>
+          <span>AET-0281 · Decoded beneath Europa</span><i>◆</i>
+          <span>Listening since 2031</span><i>◆</i>
+        </div>
+        <div class="ticker-group">
+          <span>AET-0417 · Repeating pulse</span><i>◆</i>
+          <span>1.420 GHz · Kepler-452b</span><i>◆</i>
+          <span>47 signals still unresolved</span><i>◆</i>
+          <span>Array online · 144 receivers nominal</span><i>◆</i>
+          <span>AET-0281 · Decoded beneath Europa</span><i>◆</i>
+          <span>Listening since 2031</span><i>◆</i>
+        </div>
+      </div>
+    </div>
+
+    <!-- 01 MISSION -->
+    <section class="section mission" id="mission">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <span class="sec-label"><b>01</b> / Mission</span>
+          <span class="sec-coord">14h 29m · −62° 40′</span>
+        </div>
+
+        <div class="mission-grid">
+          <div class="mission-copy reveal">
+            <h2 class="display">Most of the sky is silence.<br><span class="grad-text">We built a machine to hear the rest.</span></h2>
+            <p class="lead">Radio has been leaking off this planet for a century. AETHER was built to listen the other way — 144 cryo-cooled receivers pointed at the darkest, quietest parts of the sky, waiting for something that repeats.</p>
+            <p>Every night the array records 9.6 terabytes of sky. Most of it is hydrogen, weather, and us. But in 2049, three patterns refused to go away. This archive is where we keep them — open, annotated, unresolved.</p>
+            <ul class="mission-list">
+              <li><span>01</span>Listen wider than anyone has listened before.</li>
+              <li><span>02</span>Publish every candidate — even the embarrassing ones.</li>
+              <li><span>03</span>Never assume it is them. Never assume it is us.</li>
+            </ul>
+          </div>
+
+          <div class="mission-visual reveal">
+            <div class="radar-panel">
+              <div class="panel-top">
+                <span><i class="rec-dot"></i>Sky scan · live</span>
+                <span>AZ 214.7°</span>
+              </div>
+              <div class="radar">
+                <div class="radar-sweep"></div>
+                <div class="radar-ring r1"></div>
+                <div class="radar-ring r2"></div>
+                <div class="radar-ring r3"></div>
+                <div class="radar-axis ax"></div>
+                <div class="radar-axis ay"></div>
+                <span class="blip b1"></span>
+                <span class="blip b2"></span>
+                <span class="blip b3"></span>
+                <span class="blip b4"></span>
+                <span class="blip b5"></span>
+                <span class="radar-center"></span>
+                <span class="radar-tag rt1">AET-0417</span>
+                <span class="radar-tag rt2">AET-0333</span>
+              </div>
+              <div class="panel-foot">
+                <span>DRIFT 0.0003 Hz</span><span>NOISE FLOOR −148 dBm</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats reveal">
+          <div class="stat">
+            <div class="stat-num"><span data-count="12480">12,480</span><small>ly</small></div>
+            <div class="stat-label">Light-years mapped</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num"><span data-count="1204918">1,204,918</span><small>h</small></div>
+            <div class="stat-label">Hours on sky</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num"><span data-count="47">47</span><small>open</small></div>
+            <div class="stat-label">Signals unresolved</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num"><span data-count="3">03</span><small>msgs</small></div>
+            <div class="stat-label">Messages decoded</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 SIGNALS -->
+    <section class="section signals" id="signals">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <span class="sec-label"><b>02</b> / Signals</span>
+          <span class="sec-coord">6 of 47 published</span>
+        </div>
+        <div class="signals-intro reveal">
+          <h2 class="display">Six signals.<br><span class="grad-text">Zero explanations.</span></h2>
+          <p class="lead">Select a signal to inspect its waveform, origin and the fragment we’ve managed to pull out of the noise.</p>
+        </div>
+
+        <div class="signals-grid reveal">
+          <div class="signal-list" id="signalList" role="tablist" aria-label="Signals"></div>
+
+          <article class="signal-detail" id="signalDetail" aria-live="polite">
+            <!-- rendered by JS -->
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 ARRAY -->
+    <section class="section array" id="array">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <span class="sec-label"><b>03</b> / The Array</span>
+          <span class="sec-coord">12.4 km aperture</span>
+        </div>
+
+        <div class="array-grid">
+          <div class="array-visual reveal">
+            <div class="schematic">
+              <div class="schematic-top"><span>AETHER-1 · orbital schematic</span><span>REV 04.2</span></div>
+              <svg viewBox="0 0 520 520" role="img" aria-label="Schematic of the AETHER listening array: a central hub, two dish rings and three relay satellites in orbit">
+                <defs>
+                  <radialGradient id="hubGrad" cx="38%" cy="34%" r="72%">
+                    <stop offset="0%" stop-color="#d7fbff"/>
+                    <stop offset="38%" stop-color="#6EE7F9"/>
+                    <stop offset="100%" stop-color="#2b2a8a"/>
+                  </radialGradient>
+                  <radialGradient id="hubGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#6EE7F9" stop-opacity=".45"/>
+                    <stop offset="100%" stop-color="#6EE7F9" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <circle cx="260" cy="260" r="212" fill="url(#hubGlow)"/>
+                <circle cx="260" cy="260" r="248" fill="none" stroke="rgba(140,160,255,.28)" stroke-width="10" stroke-dasharray="1.5 12"/>
+                <circle cx="260" cy="260" r="226" fill="none" stroke="rgba(110,231,249,.26)" stroke-width="1" stroke-dasharray="3 7"/>
+                <circle cx="260" cy="260" r="158" fill="none" stroke="rgba(140,107,255,.4)" stroke-width="1" stroke-dasharray="2 6"/>
+                <circle cx="260" cy="260" r="92" fill="none" stroke="rgba(110,231,249,.35)" stroke-width="1"/>
+                <line x1="260" y1="20" x2="260" y2="500" stroke="rgba(140,160,255,.12)" stroke-width="1"/>
+                <line x1="20" y1="260" x2="500" y2="260" stroke="rgba(140,160,255,.12)" stroke-width="1"/>
+                <!-- dish ring A -->
+                <g class="svg-rot slow" style="transform-origin:260px 260px">
+                  <g fill="rgba(110,231,249,.75)">
+                    <circle cx="260" cy="168" r="3.2"/><circle cx="344" cy="194" r="3.2"/><circle cx="394" cy="260" r="3.2"/>
+                    <circle cx="344" cy="326" r="3.2"/><circle cx="260" cy="352" r="3.2"/><circle cx="176" cy="326" r="3.2"/>
+                    <circle cx="126" cy="260" r="3.2"/><circle cx="176" cy="194" r="3.2"/>
+                  </g>
+                </g>
+                <!-- dish ring B -->
+                <g class="svg-rot rev" style="transform-origin:260px 260px">
+                  <g fill="rgba(140,107,255,.9)">
+                    <circle cx="260" cy="102" r="2.6"/><circle cx="395" cy="182" r="2.6"/><circle cx="395" cy="338" r="2.6"/>
+                    <circle cx="260" cy="418" r="2.6"/><circle cx="125" cy="338" r="2.6"/><circle cx="125" cy="182" r="2.6"/>
+                  </g>
+                </g>
+                <!-- relay satellites -->
+                <g class="svg-rot fast" style="transform-origin:260px 260px">
+                  <g>
+                    <circle cx="260" cy="34" r="6" fill="#FFB454"/>
+                    <circle cx="260" cy="34" r="12" fill="none" stroke="rgba(255,180,84,.45)" stroke-width="1"/>
+                  </g>
+                  <g>
+                    <circle cx="456" cy="373" r="6" fill="#FFB454"/>
+                    <circle cx="456" cy="373" r="12" fill="none" stroke="rgba(255,180,84,.45)" stroke-width="1"/>
+                  </g>
+                  <g>
+                    <circle cx="64" cy="373" r="6" fill="#FFB454"/>
+                    <circle cx="64" cy="373" r="12" fill="none" stroke="rgba(255,180,84,.45)" stroke-width="1"/>
+                  </g>
+                </g>
+                <!-- hub -->
+                <circle cx="260" cy="260" r="52" fill="none" stroke="rgba(110,231,249,.3)" stroke-width="1" stroke-dasharray="4 5"/>
+                <circle cx="260" cy="260" r="32" fill="url(#hubGrad)"/>
+                <ellipse cx="260" cy="260" rx="58" ry="17" fill="none" stroke="#8C6BFF" stroke-width="1.6" transform="rotate(-24 260 260)"/>
+                <circle cx="311" cy="238" r="4" fill="#FFB454"/>
+                <!-- labels -->
+                <g class="svg-label">
+                  <text x="286" y="266">AETHER-1</text>
+                  <text x="286" y="282" class="dim">HUB · 144 RX</text>
+                  <text x="372" y="120">RELAY 7</text>
+                  <text x="372" y="135" class="dim">2.4 AU</text>
+                  <text x="52" y="470">RING A · 36 DISHES</text>
+                  <text x="52" y="486" class="dim">RING B · 72 DISHES</text>
+                </g>
+              </svg>
+              <div class="schematic-foot">
+                <span><i class="lg lg-cyan"></i>Dish rings</span>
+                <span><i class="lg lg-violet"></i>Relay orbit</span>
+                <span><i class="lg lg-amber"></i>Satellites</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="array-copy reveal">
+            <h2 class="display">A 12-kilometre ear,<br><span class="grad-text">cooled to 4.2 K.</span></h2>
+            <p class="lead">AETHER-1 sits on a ridge in the Atacama, far from every human transmitter. Its receivers are cooled almost to absolute zero so the only thing they can hear is the sky itself.</p>
+            <dl class="spec-list">
+              <div><dt>Aperture</dt><dd>12.4 km effective</dd></div>
+              <div><dt>Receivers</dt><dd>144 cryo-cooled</dd></div>
+              <div><dt>Band</dt><dd>0.3 – 95 GHz</dd></div>
+              <div><dt>Resolution</dt><dd>0.0004 arcsec</dd></div>
+              <div><dt>Operating temp</dt><dd>4.2 K</dd></div>
+              <div><dt>Uplink</dt><dd>9.6 Tb/s to AETHER Cloud</dd></div>
+            </dl>
+            <a class="text-link" href="#terminal">
+              Query the array from the terminal
+              <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 LOG -->
+    <section class="section log" id="log">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <span class="sec-label"><b>04</b> / Mission log</span>
+          <span class="sec-coord">2031 → 2049</span>
+        </div>
+        <h2 class="display reveal">Eighteen years<br><span class="grad-text">of listening.</span></h2>
+
+        <ol class="timeline">
+          <li class="tl-item reveal">
+            <div class="tl-year">2031</div>
+            <div class="tl-body">
+              <span class="tl-tag">First light</span>
+              <h3>Twelve dishes point at nothing in particular.</h3>
+              <p>The array boots for the first time on a ridge in the Atacama. The first thing it hears is Jupiter — loud, close, and slightly disappointing.</p>
+            </div>
+          </li>
+          <li class="tl-item reveal">
+            <div class="tl-year">2034</div>
+            <div class="tl-body">
+              <span class="tl-tag">Cryogenic upgrade</span>
+              <h3>The receivers drop to 4.2 kelvin.</h3>
+              <p>Noise floor falls to −148 dBm. For the first time, the array can hear a whisper at the distance of a neighbouring star.</p>
+            </div>
+          </li>
+          <li class="tl-item reveal">
+            <div class="tl-year">2037</div>
+            <div class="tl-body">
+              <span class="tl-tag">Candidate</span>
+              <h3>AET-0092 is logged: a hum beneath Trappist-1e.</h3>
+              <p>3.7 hertz, steady for nine days, then gone. We still don’t know if it was the star, the planet, or the instrument.</p>
+            </div>
+          </li>
+          <li class="tl-item reveal">
+            <div class="tl-year">2039</div>
+            <div class="tl-body">
+              <span class="tl-tag">The turning point</span>
+              <h3>Something starts counting at us.</h3>
+              <p>AET-0417 — “The Lighthouse” — arrives every 41.7 seconds from Kepler-452b. The intervals are primes. It has never drifted, not once, in ten years.</p>
+            </div>
+          </li>
+          <li class="tl-item reveal">
+            <div class="tl-year">2044</div>
+            <div class="tl-body">
+              <span class="tl-tag">Decoded</span>
+              <h3>AET-0281: a thermal signature under Europa’s ice.</h3>
+              <p>Not a message. A pattern — rhythmic heat venting through four kilometres of ice, repeating with a 26-hour period. Nobody can explain the period.</p>
+            </div>
+          </li>
+          <li class="tl-item reveal">
+            <div class="tl-year">2049</div>
+            <div class="tl-body">
+              <span class="tl-tag">Today</span>
+              <h3>9,412 candidates. Three decoded. Zero answers.</h3>
+              <p>The archive is open to everyone. Pick a signal, read the waveform, and tell us what you hear.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 05 TERMINAL -->
+    <section class="section terminal-sec" id="terminal">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <span class="sec-label"><b>05</b> / Transmission terminal</span>
+          <span class="sec-coord">aether://uplink · read-only</span>
+        </div>
+        <div class="terminal-intro reveal">
+          <h2 class="display">Talk to the array.<br><span class="grad-text">It might talk back.</span></h2>
+          <p class="lead">A live, read-only shell into the archive. Try <code>scan</code>, <code>list</code> or <code>decode 0417</code>.</p>
+        </div>
+
+        <div class="terminal reveal" id="terminalWin">
+          <div class="term-bar">
+            <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="term-title">aether://uplink — secure channel</span>
+            <span class="term-state"><i></i>Connected</span>
+          </div>
+          <div class="term-body">
+            <div class="term-out" id="termOut" role="log" aria-live="polite" aria-label="Terminal output"></div>
+            <form class="term-form" id="termForm" autocomplete="off">
+              <label class="term-prompt" for="termInput">guest@aether:~$</label>
+              <input class="term-input" id="termInput" type="text" name="command" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="type a command…" aria-label="Terminal command">
+              <button class="term-send" type="submit" aria-label="Run command">
+                <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5"/></svg>
+              </button>
+            </form>
+          </div>
+          <div class="term-hints" id="termHints">
+            <span class="hint-label">Try</span>
+            <button type="button" class="chip" data-cmd="help">help</button>
+            <button type="button" class="chip" data-cmd="scan">scan</button>
+            <button type="button" class="chip" data-cmd="list">list</button>
+            <button type="button" class="chip" data-cmd="decode 0417">decode 0417</button>
+            <button type="button" class="chip" data-cmd="status">status</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- UPLINK CTA -->
+    <section class="uplink" id="uplink">
+      <div class="wrap">
+        <div class="uplink-card reveal">
+          <div class="uplink-copy">
+            <span class="sec-label"><b>06</b> / Uplink</span>
+            <h2 class="display">Join the listening.</h2>
+            <p>One transmission a month: new candidates, decoded fragments, and the occasional false alarm. No noise — we get enough of that from space.</p>
+          </div>
+          <div class="uplink-form-wrap">
+            <form class="uplink-form" id="uplinkForm" novalidate>
+              <label class="sr-only" for="uplinkEmail">Email address</label>
+              <div class="uplink-field">
+                <span class="uplink-at" aria-hidden="true">@</span>
+                <input id="uplinkEmail" name="email" type="email" inputmode="email" placeholder="your@signal.com" autocomplete="email" required>
+                <button class="btn btn-primary" type="submit">Request uplink</button>
+              </div>
+              <p class="uplink-note" id="uplinkNote">Encrypted in transit · 1 message / month · unsubscribe anytime</p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="#top" aria-label="AETHER — back to top">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 40 40" width="32" height="32" fill="none">
+                <circle cx="20" cy="20" r="6.5" fill="currentColor"/>
+                <ellipse cx="20" cy="20" rx="16.5" ry="5.6" stroke="#8C6BFF" stroke-width="1.5" transform="rotate(-24 20 20)"/>
+                <circle cx="33.4" cy="13.4" r="2" fill="#FFB454"/>
+              </svg>
+            </span>
+            <span class="brand-text">AETHER<small>Deep-Space Signal Archive</small></span>
+          </a>
+          <p>Listening from the Atacama Desert since 2031. Everything here is open, annotated, and a little uncertain.</p>
+        </div>
+        <nav class="footer-col" aria-label="Explore">
+          <h4>Explore</h4>
+          <a href="#mission">Mission</a>
+          <a href="#signals">Signals</a>
+          <a href="#array">The Array</a>
+          <a href="#log">Mission log</a>
+        </nav>
+        <nav class="footer-col" aria-label="Output">
+          <h4>Output</h4>
+          <a href="#terminal">Terminal</a>
+          <a href="#signals">Signal archive</a>
+          <a href="#uplink">Uplink</a>
+          <a href="#top">Back to top ↑</a>
+        </nav>
+        <div class="footer-col footer-coords">
+          <h4>Coordinates</h4>
+          <p>RA 14h 29m 43s<br>DEC −62° 40′ 46″<br>1.420 GHz · 4.2 K</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2049 AETHER Observatory</span>
+        <span class="footer-status"><i class="rec-dot"></i>Array online · last contact <b id="lastContact">00:04:17</b> ago</span>
+        <span>Made for the curious · v4.2.1</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
