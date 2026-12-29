@@ -9,9 +9,27 @@
   var MXR = window.MXR;
   if (!MXR) { return; }
 
+  var I18N = window.MXR_I18N || { en: {}, ne: {} };
+  var LANG = (function () {
+    try { return localStorage.getItem('mxr.lang') === 'en' ? 'en' : 'ne'; } catch (e) { return 'ne'; }
+  })();
+
+  /* UI string lookup for the active language (falls back to English, then the key) */
+  function t(k) {
+    var d = I18N[LANG] || {};
+    if (d[k] != null) { return d[k]; }
+    return (I18N.en && I18N.en[k] != null) ? I18N.en[k] : k;
+  }
+
+  /* Content bundle for the active language */
+  function DATA() {
+    return (LANG === 'ne' && window.MXR_NE) ? window.MXR_NE : MXR;
+  }
+
   var root = document.documentElement;
   var app = document.getElementById('app');
   var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var sndState = 'off';
 
   var ARROW = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   var CORNERS = '<span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>';
@@ -45,9 +63,18 @@
   }
 
   function findTopic(world, id) {
-    var list = MXR[world].topics;
+    var list = DATA()[world].topics;
     for (var i = 0; i < list.length; i++) { if (list[i].id === id) { return list[i]; } }
     return null;
+  }
+
+  /* Titles of the given topic ids, in order — used for the portal card lists and footer links */
+  function topicTitles(world, ids) {
+    var list = DATA()[world].topics, out = [];
+    ids.forEach(function (id) {
+      for (var i = 0; i < list.length; i++) { if (list[i].id === id) { out.push(list[i].title); break; } }
+    });
+    return out;
   }
 
   function flashWarp() {
@@ -93,66 +120,67 @@
   function finalCard(inWrap) {
     return '<div class="final-card' + (inWrap ? ' in-wrap' : '') + '">'
       + '<span class="kicker">Matrix × Reality</span>'
-      + '<h2 class="display">Which World<br><span class="grad">Is Real?</span></h2>'
-      + '<p class="fc-sub">One world is created by technology. Another is experienced through existence.</p>'
-      + '<p class="fc-quote">“Explore the unknown. Question everything.”</p>'
-      + '<div class="fc-cta"><a class="btn btn-acc btn-lg" href="#/bridge">Enter the Bridge ' + ARROW + '</a><a class="btn btn-ghost btn-lg" href="#/">Back to the Portal</a></div>'
-      + '<p class="fc-begin">Your reality begins here</p>'
+      + '<h2 class="display">' + esc(t('fc.world')) + '<br><span class="grad">' + esc(t('fc.real')) + '</span></h2>'
+      + '<p class="fc-sub">' + esc(t('fc.sub')) + '</p>'
+      + '<p class="fc-quote">' + esc(t('fc.quote')) + '</p>'
+      + '<div class="fc-cta"><a class="btn btn-acc btn-lg" href="#/bridge">' + esc(t('fc.bridge')) + ' ' + ARROW + '</a><a class="btn btn-ghost btn-lg" href="#/">' + esc(t('fc.portal')) + '</a></div>'
+      + '<p class="fc-begin">' + esc(t('fc.begin')) + '</p>'
       + '</div>';
   }
 
   function footer() {
+    var start = topicTitles('matrix', ['simulation', 'brain']).concat(topicTitles('real', ['consciousness', 'life-death']));
     return '<footer class="ftr"><div class="wrap">'
       + '<div class="ftr-grid">'
-      + '<div class="ftr-brand"><span class="hdr-name">MATRIX <i>×</i> REALITY</span><p>An interactive sci-fi knowledge universe. Two worlds, one existence, infinite questions — explore, question, experience.</p></div>'
-      + '<div class="ftr-col"><h4>Worlds</h4><a href="#/matrix">Matrix World</a><a href="#/real">Real World</a><a href="#/bridge">The Bridge</a><a href="#/about">About &amp; Library</a></div>'
-      + '<div class="ftr-col"><h4>Start here</h4><a href="#/matrix/simulation">Simulation Theory</a><a href="#/matrix/brain">Digital Brain</a><a href="#/real/consciousness">Consciousness</a><a href="#/real/life-death">Life &amp; Death</a></div>'
-      + '<div class="ftr-note"><h4>Explore · Question · Experience</h4><p>Everything here runs in your browser — no accounts, no tracking, no network calls. Your daily reflections stay in this device’s local storage.</p></div>'
+      + '<div class="ftr-brand"><span class="hdr-name">MATRIX <i>×</i> REALITY</span><p>' + esc(t('ftr.desc')) + '</p></div>'
+      + '<div class="ftr-col"><h4>' + esc(t('ftr.worlds')) + '</h4><a href="#/matrix">' + esc(t('common.matrixWorld')) + '</a><a href="#/real">' + esc(t('common.realWorld')) + '</a><a href="#/bridge">' + esc(t('menu.bridge')) + '</a><a href="#/about">' + esc(t('ftr.about')) + '</a></div>'
+      + '<div class="ftr-col"><h4>' + esc(t('ftr.start')) + '</h4><a href="#/matrix/simulation">' + esc(start[0] || '') + '</a><a href="#/matrix/brain">' + esc(start[1] || '') + '</a><a href="#/real/consciousness">' + esc(start[2] || '') + '</a><a href="#/real/life-death">' + esc(start[3] || '') + '</a></div>'
+      + '<div class="ftr-note"><h4>' + esc(t('ftr.noteH')) + '</h4><p>' + esc(t('ftr.note')) + '</p></div>'
       + '</div>'
-      + '<div class="ftr-bottom"><span>Matrix × Reality</span><span>Two worlds · One existence · Infinite questions</span><span>Runs offline</span></div>'
+      + '<div class="ftr-bottom"><span>Matrix × Reality</span><span>' + esc(t('ftr.bottom2')) + '</span><span>' + esc(t('ftr.bottom3')) + '</span></div>'
       + '</div></footer>';
   }
 
   function viewPortal() {
-    var matrixList = ['AI Universe', 'Digital Brain', 'Virtual Reality', 'Simulation Theory', 'Cyber World', 'Future Civilization'];
-    var realList = ['Philosophy', 'Consciousness', 'Human Existence', 'Nature & Universe', 'Time & Reality', 'Life & Death'];
+    var matrixList = topicTitles('matrix', ['ai', 'brain', 'vr', 'simulation', 'cyber', 'future']);
+    var realList = topicTitles('real', ['philosophy', 'consciousness', 'existence', 'nature', 'time', 'life-death']);
     var html = '<div class="view">';
     html += '<section class="portal">'
       + '<div class="portal-top">'
-      + '<span class="portal-kicker">Two worlds · One existence · Infinite questions</span>'
+      + '<span class="portal-kicker">' + esc(t('portal.kicker')) + '</span>'
       + '<h1 class="portal-title">MATRIX <i>×</i> REALITY</h1>'
-      + '<p class="portal-sub">One world is created by <b>technology</b>. Another is experienced through <b>existence</b>.</p>'
+      + '<p class="portal-sub">' + t('portal.sub') + '</p>'
       + '</div>'
-      + '<div class="portal-choose"><h2>Choose your universe</h2><p>Where do you want to exist?</p></div>'
+      + '<div class="portal-choose"><h2>' + esc(t('portal.choose')) + '</h2><p>' + esc(t('portal.where')) + '</p></div>'
       + '<div class="portal-stage">'
-      + '<a class="portal-card portal-matrix" href="#/matrix" aria-label="Enter Matrix World — digital reality">'
+      + '<a class="portal-card portal-matrix" href="#/matrix" aria-label="' + esc(t('portal.mAria')) + '">'
       +   '<span class="p-top"><span class="p-n">01</span><span class="p-code">SYS.01 // DIGITAL</span></span>'
-      +   '<h2 class="p-name">Matrix World</h2>'
-      +   '<span class="p-tag">Digital Reality</span>'
-      +   '<p class="p-desc">Technology, AI, simulation, virtual universe.</p>'
-      +   '<ul class="p-list">' + matrixList.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'
-      +   '<span class="p-cta">Enter the Matrix ' + ARROW + '</span>'
+      +   '<h2 class="p-name">' + esc(t('common.matrixWorld')) + '</h2>'
+      +   '<span class="p-tag">' + esc(t('portal.mTag')) + '</span>'
+      +   '<p class="p-desc">' + esc(t('portal.mDesc')) + '</p>'
+      +   '<ul class="p-list">' + matrixList.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'
+      +   '<span class="p-cta">' + esc(t('portal.mCta')) + ' ' + ARROW + '</span>'
       + '</a>'
       + '<div class="portal-core" aria-hidden="true">'
       +   '<canvas id="coreCanvas"></canvas>'
       +   '<div class="core-fallback"></div>'
-      +   '<span class="core-tag ct1">NEURAL CORE · ONLINE</span>'
-      +   '<span class="core-tag ct2">SIMULATION LAYER 07</span>'
-      +   '<span class="core-tag ct3">CONSCIOUSNESS? UNKNOWN</span>'
+      +   '<span class="core-tag ct1">' + esc(t('portal.core1')) + '</span>'
+      +   '<span class="core-tag ct2">' + esc(t('portal.core2')) + '</span>'
+      +   '<span class="core-tag ct3">' + esc(t('portal.core3')) + '</span>'
       +   '<span class="core-cross cx1">+</span><span class="core-cross cx2">+</span><span class="core-cross cx3">+</span>'
       + '</div>'
-      + '<a class="portal-card portal-real" href="#/real" aria-label="Enter Real World — human reality">'
+      + '<a class="portal-card portal-real" href="#/real" aria-label="' + esc(t('portal.rAria')) + '">'
       +   '<span class="p-top"><span class="p-n">02</span><span class="p-code">SYS.02 // HUMAN</span></span>'
-      +   '<h2 class="p-name">Real World</h2>'
-      +   '<span class="p-tag">Human Reality</span>'
-      +   '<p class="p-desc">Life, nature, philosophy, consciousness.</p>'
-      +   '<ul class="p-list">' + realList.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'
-      +   '<span class="p-cta">Enter the Real ' + ARROW + '</span>'
+      +   '<h2 class="p-name">' + esc(t('common.realWorld')) + '</h2>'
+      +   '<span class="p-tag">' + esc(t('portal.rTag')) + '</span>'
+      +   '<p class="p-desc">' + esc(t('portal.rDesc')) + '</p>'
+      +   '<ul class="p-list">' + realList.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'
+      +   '<span class="p-cta">' + esc(t('portal.rCta')) + ' ' + ARROW + '</span>'
       + '</a>'
       + '</div>'
       + '<div class="portal-bottom">'
-      + '<p class="pb-line1">Two worlds · One existence · Infinite questions</p>'
-      + '<p class="pb-line2"><b>Explore</b> · Question · Experience</p>'
+      + '<p class="pb-line1">' + esc(t('portal.kicker')) + '</p>'
+      + '<p class="pb-line2">' + t('portal.pb2') + '</p>'
       + '</div>'
       + '</section>';
     html += '<section class="sec portal-final"><div class="wrap">' + finalCard(false) + '</div></section>';
@@ -162,91 +190,93 @@
   }
 
   function topicGrid(world) {
-    var d = MXR[world];
+    var d = DATA()[world];
     var code = world === 'matrix' ? 'MX' : 'RL';
-    var go = world === 'matrix' ? 'Open dossier' : 'Explore';
-    return '<div class="topic-grid">' + d.topics.map(function (t) {
-      return '<a class="topic-card" href="#/' + world + '/' + t.id + '">'
+    var go = world === 'matrix' ? t('common.openDossier') : t('common.explore');
+    return '<div class="topic-grid">' + d.topics.map(function (tp) {
+      return '<a class="topic-card" href="#/' + world + '/' + tp.id + '">'
         + CORNERS
-        + '<div class="tc-top"><span class="tc-n">' + t.n + '</span><span class="tc-code">' + code + '.' + t.n + '</span></div>'
-        + '<h3 class="tc-title">' + esc(t.title) + '</h3>'
-        + '<span class="tc-tag">' + esc(t.tag) + '</span>'
-        + '<p class="tc-blurb">' + esc(t.blurb) + '</p>'
-        + '<span class="tc-go">' + go + ' ' + ARROW + '</span>'
+        + '<div class="tc-top"><span class="tc-n">' + tp.n + '</span><span class="tc-code">' + code + '.' + tp.n + '</span></div>'
+        + '<h3 class="tc-title">' + esc(tp.title) + '</h3>'
+        + '<span class="tc-tag">' + esc(tp.tag) + '</span>'
+        + '<p class="tc-blurb">' + esc(tp.blurb) + '</p>'
+        + '<span class="tc-go">' + esc(go) + ' ' + ARROW + '</span>'
         + '</a>';
     }).join('') + '</div>';
   }
 
   function labMatrix() {
-    var c = MXR.chat;
+    var c = DATA().chat;
     var chat = '<div class="lab-card">'
-      + '<div class="lab-head"><span><span class="live-dot"></span>Nexus · AI interface</span><span>rule-based · offline</span></div>'
-      + '<p class="lab-desc">A local mirror, not a model. NEXUS matches your question to a handful of perspectives written into this page — no network, no training, just patterns.</p>'
-      + '<div class="chat-log" id="chatLog" role="log" aria-live="polite" aria-label="Conversation with Nexus"></div>'
+      + '<div class="lab-head"><span><span class="live-dot"></span>' + esc(t('lm.chatHead')) + '</span><span>' + esc(t('lm.chatMeta')) + '</span></div>'
+      + '<p class="lab-desc">' + esc(t('lm.chatDesc')) + '</p>'
+      + '<div class="chat-log" id="chatLog" role="log" aria-live="polite" aria-label="' + esc(t('lm.chatLogAria')) + '"></div>'
       + '<div class="chat-chips" id="chatChips">' + c.chips.map(function (q) { return '<button class="chip" type="button">' + esc(q) + '</button>'; }).join('') + '</div>'
       + '<form class="chat-form" id="chatForm" autocomplete="off">'
-      + '<label class="sr-only" for="chatInput">Ask Nexus a question</label>'
-      + '<input class="chat-input" id="chatInput" type="text" placeholder="Ask about consciousness, simulation, the future…" maxlength="240">'
-      + '<button class="chat-send" type="submit" aria-label="Send message">' + ARROW + '</button>'
+      + '<label class="sr-only" for="chatInput">' + esc(t('lm.chatLabel')) + '</label>'
+      + '<input class="chat-input" id="chatInput" type="text" placeholder="' + esc(t('lm.chatPh')) + '" maxlength="240">'
+      + '<button class="chat-send" type="submit" aria-label="' + esc(t('lm.send')) + '">' + ARROW + '</button>'
       + '</form>'
-      + '<p class="lab-note">Try: “are we in a simulation?”, “is the brain a computer?”, “what is the metaverse?”, “quantum computing”.</p>'
+      + '<p class="lab-note">' + esc(t('lm.chatNote')) + '</p>'
       + '</div>';
 
     var predict = '<div class="lab-card">'
-      + '<div class="lab-head"><span>predict.exe · next-bit predictor</span><span>markov · live</span></div>'
-      + '<p class="lab-desc">Tap 0 or 1 a few times. A small pattern-matching model studies the history and predicts which bit you are likely to feed next. Can you outsmart a table of counts?</p>'
+      + '<div class="lab-head"><span>' + esc(t('lm.predHead')) + '</span><span>' + esc(t('lm.predMeta')) + '</span></div>'
+      + '<p class="lab-desc">' + esc(t('lm.predDesc')) + '</p>'
       + '<div class="pred-bits" id="predBits" aria-live="polite"></div>'
       + '<div class="pred-bars" id="predBars"></div>'
       + '<div class="pred-ctrls">'
-      + '<button class="btn btn-acc btn-sm" type="button" data-bit="0">Feed 0</button>'
-      + '<button class="btn btn-ghost btn-sm" type="button" data-bit="1">Feed 1</button>'
-      + '<button class="btn btn-ghost btn-sm" type="button" id="predReset">Reset</button>'
+      + '<button class="btn btn-acc btn-sm" type="button" data-bit="0">' + esc(t('lm.feed0')) + '</button>'
+      + '<button class="btn btn-ghost btn-sm" type="button" data-bit="1">' + esc(t('lm.feed1')) + '</button>'
+      + '<button class="btn btn-ghost btn-sm" type="button" id="predReset">' + esc(t('lm.reset')) + '</button>'
       + '</div>'
-      + '<p class="lab-note">When the bars move after every tap, that is the model updating its counts — a tiny, honest version of how predictive systems work.</p>'
+      + '<p class="lab-note">' + esc(t('lm.predNote')) + '</p>'
       + '</div>';
 
     var timeline = '<div class="lab-card">'
-      + '<div class="lab-head"><span>Future timeline · 2030 → 2100</span><span>thought experiments</span></div>'
-      + '<div class="tl-track" id="tlTrack" aria-label="Future years"></div>'
+      + '<div class="lab-head"><span>' + esc(t('lm.tlHead')) + '</span><span>' + esc(t('lm.tlMeta')) + '</span></div>'
+      + '<div class="tl-track" id="tlTrack" aria-label="' + esc(t('lm.tlAria')) + '"></div>'
       + '<div class="tl-detail" id="tlDetail" aria-live="polite"></div>'
-      + '<p class="lab-note">Forecasts are maps, not promises. The variable that matters most is not capability — it is who governs it.</p>'
+      + '<p class="lab-note">' + esc(t('lm.tlNote')) + '</p>'
       + '</div>';
 
     return '<section class="sec alt" id="lab"><div class="wrap">'
-      + '<div class="sec-head"><span class="sec-label"><b>02</b> — Interactive lab</span><span class="sec-meta">nexus · predict.exe · future timeline</span></div>'
+      + '<div class="sec-head"><span class="sec-label"><b>02</b> — ' + esc(t('sec.labM')) + '</span><span class="sec-meta">' + esc(t('sec.labMMeta')) + '</span></div>'
       + '<div class="lab-grid">' + chat + '<div class="lab-side">' + predict + timeline + '</div></div>'
       + '</div></section>';
   }
 
   function labReal() {
+    var d = DATA();
+    var sc0 = d.scale[0] || { label: '', size: '', desc: '' };
     var scale = '<div class="real-card">'
-      + '<div class="rc-head"><span class="rc-kicker">Universe explorer · scale</span><span class="rc-meta">from you to the observable universe</span></div>'
-      + '<p class="rc-desc">Drag the slider to stretch your sense of scale. Every step is a jump of a million, a billion or far more — the universe is not bigger than you think, it is bigger than you can think.</p>'
+      + '<div class="rc-head"><span class="rc-kicker">' + esc(t('lr.scaleK')) + '</span><span class="rc-meta">' + esc(t('lr.scaleMeta')) + '</span></div>'
+      + '<p class="rc-desc">' + esc(t('lr.scaleDesc')) + '</p>'
       + '<div class="scale-stage">'
       + '<div class="scale-visual" aria-hidden="true"><span class="scale-ring r1" id="scaleRing1"></span><span class="scale-ring r2" id="scaleRing2"></span><div class="scale-orb" id="scaleOrb"></div></div>'
-      + '<div class="scale-info"><div class="scale-label" id="scaleLabel">You</div><span class="scale-size" id="scaleSize">1.7 m</span><p class="scale-desc" id="scaleDesc"></p><span class="scale-pow" id="scalePow"></span></div>'
+      + '<div class="scale-info"><div class="scale-label" id="scaleLabel">' + esc(sc0.label || t('lr.you')) + '</div><span class="scale-size" id="scaleSize">' + esc(sc0.size) + '</span><p class="scale-desc" id="scaleDesc">' + esc(sc0.desc) + '</p><span class="scale-pow" id="scalePow"></span></div>'
       + '</div>'
-      + '<div class="scale-ctrl"><span class="sc-end">You</span><label class="sr-only" for="scaleRange">Scale from a human to the observable universe</label><input class="range" id="scaleRange" type="range" min="0" max="8" step="1" value="0"><span class="sc-end">Cosmos</span></div>'
+      + '<div class="scale-ctrl"><span class="sc-end">' + esc(t('lr.you')) + '</span><label class="sr-only" for="scaleRange">' + esc(t('lr.scaleAria')) + '</label><input class="range" id="scaleRange" type="range" min="0" max="8" step="1" value="0"><span class="sc-end">' + esc(t('lr.cosmos')) + '</span></div>'
       + '</div>';
 
     var phil = '<div class="real-card">'
-      + '<div class="rc-head"><span class="rc-kicker">Famous philosophers</span><span class="rc-meta">eight thinkers · one question each</span></div>'
-      + '<p class="rc-desc">Twenty-five centuries of people who refused an easy answer. Pick a name — each one leaves you with a question of your own.</p>'
-      + '<div class="phil-grid" id="philGrid">' + MXR.philosophers.map(function (p, i) {
+      + '<div class="rc-head"><span class="rc-kicker">' + esc(t('lr.philK')) + '</span><span class="rc-meta">' + esc(t('lr.philMeta')) + '</span></div>'
+      + '<p class="rc-desc">' + esc(t('lr.philDesc')) + '</p>'
+      + '<div class="phil-grid" id="philGrid">' + d.philosophers.map(function (p, i) {
           return '<button class="phil-btn" type="button" data-p="' + i + '" aria-pressed="false"><b>' + esc(p.name) + '</b><span>' + esc(p.years) + '</span></button>';
         }).join('') + '</div>'
       + '<div class="phil-detail" id="philDetail" aria-live="polite"></div>'
       + '</div>';
 
     var qlib = '<div class="real-card">'
-      + '<div class="rc-head"><span class="rc-kicker">Philosophical questions library</span><span class="rc-meta">open one · two views + a prompt</span></div>'
-      + '<p class="rc-desc">Six questions with no final answer — only a grounded view, a deeper view, and something to ask yourself.</p>'
-      + '<div class="qlib-list">' + MXR.questionsLib.map(function (q, i) {
+      + '<div class="rc-head"><span class="rc-kicker">' + esc(t('lr.qlibK')) + '</span><span class="rc-meta">' + esc(t('lr.qlibMeta')) + '</span></div>'
+      + '<p class="rc-desc">' + esc(t('lr.qlibDesc')) + '</p>'
+      + '<div class="qlib-list">' + d.questionsLib.map(function (q, i) {
           return '<div class="qlib-item">'
             + '<button class="qlib-q" type="button" aria-expanded="false" aria-controls="qlibBody' + i + '"><span>' + esc(q.q) + '</span><i aria-hidden="true">+</i></button>'
             + '<div class="qlib-body" id="qlibBody' + i + '"><div class="qlib-inner"><div class="qlib-pad">'
-            + '<div class="qlib-view"><span>Grounded view</span>' + esc(q.grounded) + '</div>'
-            + '<div class="qlib-view deep"><span>Deeper view</span>' + esc(q.deep) + '</div>'
+            + '<div class="qlib-view"><span>' + esc(t('lr.grounded')) + '</span>' + esc(q.grounded) + '</div>'
+            + '<div class="qlib-view deep"><span>' + esc(t('lr.deep')) + '</span>' + esc(q.deep) + '</div>'
             + '<p class="qlib-prompt">' + esc(q.prompt) + '</p>'
             + '</div></div></div>'
             + '</div>';
@@ -254,26 +284,26 @@
       + '</div>';
 
     var weather = '<div class="real-card">'
-      + '<div class="rc-head"><span class="rc-kicker">Inner weather</span><span class="rc-meta">emotion explorer</span></div>'
-      + '<p class="rc-desc">An emotion is not a malfunction. It is information about what you need. Choose what is present right now.</p>'
-      + '<div class="weather-chips" id="weatherChips">' + MXR.emotions.map(function (e, i) {
+      + '<div class="rc-head"><span class="rc-kicker">' + esc(t('lr.weatherK')) + '</span><span class="rc-meta">' + esc(t('lr.weatherMeta')) + '</span></div>'
+      + '<p class="rc-desc">' + esc(t('lr.weatherDesc')) + '</p>'
+      + '<div class="weather-chips" id="weatherChips">' + d.emotions.map(function (e, i) {
           return '<button class="chip" type="button" data-e="' + i + '" aria-pressed="false">' + esc(e.name) + '</button>';
         }).join('') + '</div>'
       + '<div class="weather-detail" id="weatherDetail" aria-live="polite"></div>'
       + '</div>';
 
     var daily = '<div class="real-card">'
-      + '<div class="rc-head"><span class="rc-kicker">Daily question of existence</span><span class="rc-meta daily-date" id="dailyDate"></span></div>'
+      + '<div class="rc-head"><span class="rc-kicker">' + esc(t('lr.dailyK')) + '</span><span class="rc-meta daily-date" id="dailyDate"></span></div>'
       + '<div class="daily-q" id="dailyQ"></div>'
       + '<div class="daily-actions">'
-      + '<label class="daily-label" for="dailyNote">Your reflection · saved only in this browser</label>'
-      + '<textarea class="daily-note" id="dailyNote" rows="3" maxlength="800" placeholder="A few honest lines…"></textarea>'
-      + '<div class="daily-foot"><span class="daily-status" id="dailyStatus"></span><button class="btn btn-ghost btn-sm" type="button" id="dailyNext">Another question</button></div>'
+      + '<label class="daily-label" for="dailyNote">' + esc(t('lr.dailyLabel')) + '</label>'
+      + '<textarea class="daily-note" id="dailyNote" rows="3" maxlength="800" placeholder="' + esc(t('lr.dailyPh')) + '"></textarea>'
+      + '<div class="daily-foot"><span class="daily-status" id="dailyStatus"></span><button class="btn btn-ghost btn-sm" type="button" id="dailyNext">' + esc(t('lr.dailyNext')) + '</button></div>'
       + '</div>'
       + '</div>';
 
     return '<section class="sec alt" id="lab"><div class="wrap">'
-      + '<div class="sec-head"><span class="sec-label"><b>02</b> — Human lab</span><span class="sec-meta">scale · philosophers · questions · emotions · daily</span></div>'
+      + '<div class="sec-head"><span class="sec-label"><b>02</b> — ' + esc(t('sec.labR')) + '</span><span class="sec-meta">' + esc(t('sec.labRMeta')) + '</span></div>'
       + '<div class="real-lab-stack">'
       + '<div class="real-row">' + scale + phil + '</div>'
       + '<div class="real-row">' + qlib + '<div class="real-col">' + weather + daily + '</div></div>'
@@ -282,39 +312,39 @@
   }
 
   function viewWorld(world) {
-    var d = MXR[world];
+    var d = DATA()[world];
     var html = '<div class="view">';
     if (world === 'matrix') {
       html += '<section class="world-hero"><div class="wrap world-hero-grid">'
         + '<div class="wh-copy">'
         + '<span class="kicker">' + d.meta.n + ' · ' + esc(d.meta.tag) + '</span>'
-        + '<h1 class="display wh-title">Matrix <span class="grad">World</span></h1>'
+        + '<h1 class="display wh-title">' + t('mh.title') + '</h1>'
         + '<span class="wh-tag">' + esc(d.meta.line) + '</span>'
         + '<p class="lead">' + esc(d.meta.intro) + '</p>'
-        + '<div class="wh-cta"><a class="btn btn-acc" href="#/matrix/ai">Enter the AI Universe ' + ARROW + '</a><a class="btn btn-ghost" href="#/bridge">Cross the Bridge</a></div>'
-        + '<dl class="wh-stats"><div><dt>08</dt><dd>Sections</dd></div><div><dt>03</dt><dd>Live experiments</dd></div><div><dt>∞</dt><dd>Questions</dd></div></dl>'
+        + '<div class="wh-cta"><a class="btn btn-acc" href="#/matrix/ai">' + esc(t('mh.cta')) + ' ' + ARROW + '</a><a class="btn btn-ghost" href="#/bridge">' + esc(t('common.crossBridge')) + '</a></div>'
+        + '<dl class="wh-stats"><div><dt>08</dt><dd>' + esc(t('common.sections')) + '</dd></div><div><dt>03</dt><dd>' + esc(t('mh.s2')) + '</dd></div><div><dt>∞</dt><dd>' + esc(t('common.questions')) + '</dd></div></dl>'
         + '</div>'
         + '<div class="wh-visual"><div class="orb-frame">'
-        + '<div class="orb-head"><span><span class="live-dot"></span>Digital brain · neural orb</span><span>sys.matrix // 01</span></div>'
-        + '<div class="orb-wrap"><canvas id="orbCanvas" data-scene="brain" aria-label="Animated digital brain orb — move or drag to look around"></canvas><div class="orb-fallback" aria-hidden="true"></div></div>'
-        + '<div class="orb-foot"><span>86B nodes</span><span>~20 W biological</span><span>move to look</span></div>'
+        + '<div class="orb-head"><span><span class="live-dot"></span>' + esc(t('mh.orbHead')) + '</span><span>sys.matrix // 01</span></div>'
+        + '<div class="orb-wrap"><canvas id="orbCanvas" data-scene="brain" aria-label="' + esc(t('mh.orbAria')) + '"></canvas><div class="orb-fallback" aria-hidden="true"></div></div>'
+        + '<div class="orb-foot"><span>' + esc(t('mh.orbF1')) + '</span><span>' + esc(t('mh.orbF2')) + '</span><span>' + esc(t('mh.orbF3')) + '</span></div>'
         + '</div></div>'
         + '</div></section>';
     } else {
       html += '<section class="world-hero real-hero"><div class="wrap world-hero-grid">'
         + '<div class="wh-copy">'
         + '<span class="kicker">' + d.meta.n + ' · ' + esc(d.meta.tag) + '</span>'
-        + '<h1 class="display wh-title">Real <em>World</em></h1>'
+        + '<h1 class="display wh-title">' + t('rh.title') + '</h1>'
         + '<span class="wh-tag">' + esc(d.meta.line) + '</span>'
         + '<p class="lead">' + esc(d.meta.intro) + '</p>'
-        + '<div class="wh-cta"><a class="btn btn-acc" href="#/real/philosophy">Begin with philosophy ' + ARROW + '</a><a class="btn btn-ghost" href="#/bridge">Cross the Bridge</a></div>'
-        + '<dl class="wh-stats"><div><dt>08</dt><dd>Sections</dd></div><div><dt>05</dt><dd>Living modules</dd></div><div><dt>01</dt><dd>Daily question</dd></div></dl>'
+        + '<div class="wh-cta"><a class="btn btn-acc" href="#/real/philosophy">' + esc(t('rh.cta')) + ' ' + ARROW + '</a><a class="btn btn-ghost" href="#/bridge">' + esc(t('common.crossBridge')) + '</a></div>'
+        + '<dl class="wh-stats"><div><dt>08</dt><dd>' + esc(t('common.sections')) + '</dd></div><div><dt>05</dt><dd>' + esc(t('rh.s2')) + '</dd></div><div><dt>01</dt><dd>' + esc(t('rh.s3')) + '</dd></div></dl>'
         + '</div>'
-        + '<div class="wh-visual"><div class="scene-frame"><canvas id="sceneCanvas" role="img" aria-label="A painted dawn: the sun rising over blue mountains and still water"></canvas><span class="scene-cap">Dawn · somewhere real</span></div></div>'
+        + '<div class="wh-visual"><div class="scene-frame"><canvas id="sceneCanvas" role="img" aria-label="' + esc(t('rh.sceneAria')) + '"></canvas><span class="scene-cap">' + esc(t('rh.cap')) + '</span></div></div>'
         + '</div></section>';
     }
     html += '<section class="sec"><div class="wrap">'
-      + '<div class="sec-head"><span class="sec-label"><b>01</b> — ' + (world === 'matrix' ? 'Matrix sections' : 'Real sections') + '</span><span class="sec-meta">eight doorways · open a dossier</span></div>'
+      + '<div class="sec-head"><span class="sec-label"><b>01</b> — ' + esc(world === 'matrix' ? t('sec.matrix') : t('sec.real')) + '</span><span class="sec-meta">' + esc(t('sec.meta')) + '</span></div>'
       + topicGrid(world)
       + '</div></section>';
     html += world === 'matrix' ? labMatrix() : labReal();
@@ -324,26 +354,26 @@
   }
 
   function viewBridge() {
-    var b = MXR.bridge;
+    var b = DATA().bridge;
     var html = '<div class="view">';
     html += '<section class="world-hero"><div class="wrap world-hero-grid">'
       + '<div class="wh-copy">'
       + '<span class="kicker">03 · ' + esc(b.meta.tag) + '</span>'
-      + '<h1 class="display wh-title">The <span class="grad">Bridge</span></h1>'
+      + '<h1 class="display wh-title">' + t('br.title') + '</h1>'
       + '<span class="wh-tag">' + esc(b.meta.line) + '</span>'
       + '<p class="lead">' + esc(b.meta.intro) + '</p>'
-      + '<div class="wh-cta"><button class="btn btn-acc" type="button" data-scroll="#bridgeQs">Read the seven questions ' + ARROW + '</button><a class="btn btn-ghost" href="#/matrix">Enter the Matrix</a></div>'
-      + '<dl class="wh-stats"><div><dt>07</dt><dd>Questions</dd></div><div><dt>02</dt><dd>Views each</dd></div><div><dt>01</dt><dd>Synthesis</dd></div></dl>'
+      + '<div class="wh-cta"><button class="btn btn-acc" type="button" data-scroll="#bridgeQs">' + esc(t('br.cta')) + ' ' + ARROW + '</button><a class="btn btn-ghost" href="#/matrix">' + esc(t('common.enterMatrix')) + '</a></div>'
+      + '<dl class="wh-stats"><div><dt>07</dt><dd>' + esc(t('common.questions')) + '</dd></div><div><dt>02</dt><dd>' + esc(t('br.s2')) + '</dd></div><div><dt>01</dt><dd>' + esc(t('br.s3')) + '</dd></div></dl>'
       + '</div>'
       + '<div class="wh-visual"><div class="orb-frame bridge-frame">'
-      + '<div class="orb-head"><span><span class="live-dot"></span>Bridge · dual portal</span><span>sys.bridge // 03</span></div>'
-      + '<div class="orb-wrap"><canvas id="orbCanvas" data-scene="bridge" aria-label="Two orbiting portals — purple for Matrix, cyan for Real — joined by an arc"></canvas><div class="orb-fallback" aria-hidden="true"></div></div>'
-      + '<div class="orb-foot"><span>Matrix ↔ Real</span><span>purple ↔ cyan</span><span>one synthesis</span></div>'
+      + '<div class="orb-head"><span><span class="live-dot"></span>' + esc(t('br.orbHead')) + '</span><span>sys.bridge // 03</span></div>'
+      + '<div class="orb-wrap"><canvas id="orbCanvas" data-scene="bridge" aria-label="' + esc(t('br.orbAria')) + '"></canvas><div class="orb-fallback" aria-hidden="true"></div></div>'
+      + '<div class="orb-foot"><span>Matrix ↔ Real</span><span>' + esc(t('br.orbF2')) + '</span><span>' + esc(t('br.orbF3')) + '</span></div>'
       + '</div></div>'
       + '</div></section>';
     html += '<section class="sec" id="bridgeQs"><div class="wrap">'
-      + '<div class="sec-head"><span class="sec-label"><b>01</b> — Seven questions, two worlds</span><span class="sec-meta">open one · read both sides · find the synthesis</span></div>'
-      + '<div class="bridge-themes" style="margin-bottom:24px">' + b.themes.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>'
+      + '<div class="sec-head"><span class="sec-label"><b>01</b> — ' + esc(t('sec.bridge')) + '</span><span class="sec-meta">' + esc(t('sec.bridgeMeta')) + '</span></div>'
+      + '<div class="bridge-themes" style="margin-bottom:24px">' + b.themes.map(function (th) { return '<span>' + esc(th) + '</span>'; }).join('') + '</div>'
       + '<div class="bq-list">' + b.questions.map(function (q, i) {
           return '<article class="bq-card">'
             + '<button class="bq-head" type="button" aria-expanded="false" aria-controls="bqBody' + i + '">'
@@ -354,15 +384,15 @@
             + '</button>'
             + '<div class="bq-body" id="bqBody' + i + '"><div class="bq-inner"><div class="bq-pad">'
             + '<div class="bq-views">'
-            + '<div class="bq-view bq-matrix"><span class="bv-tag">Matrix view · 01</span><p>' + esc(q.matrix) + '</p></div>'
-            + '<div class="bq-view bq-real"><span class="bv-tag">Real view · 02</span><p>' + esc(q.real) + '</p></div>'
+            + '<div class="bq-view bq-matrix"><span class="bv-tag">' + esc(t('br.mView')) + '</span><p>' + esc(q.matrix) + '</p></div>'
+            + '<div class="bq-view bq-real"><span class="bv-tag">' + esc(t('br.rView')) + '</span><p>' + esc(q.real) + '</p></div>'
             + '</div>'
-            + '<div class="bq-synth"><span class="bv-tag">Synthesis · between the worlds</span><p>' + esc(q.synthesis) + '</p></div>'
+            + '<div class="bq-synth"><span class="bv-tag">' + esc(t('br.synth')) + '</span><p>' + esc(q.synthesis) + '</p></div>'
             + '</div></div></div>'
             + '</article>';
         }).join('') + '</div>'
-      + '<div class="bridge-cta"><div><h3>Still standing in the middle?</h3><p>Go deeper into either world — or search the library for everything at once.</p></div>'
-      + '<div class="btn-row"><a class="btn btn-ghost" href="#/matrix">01 · Matrix World</a><a class="btn btn-acc" href="#/real">02 · Real World ' + ARROW + '</a></div></div>'
+      + '<div class="bridge-cta"><div><h3>' + esc(t('br.ctaH')) + '</h3><p>' + esc(t('br.ctaP')) + '</p></div>'
+      + '<div class="btn-row"><a class="btn btn-ghost" href="#/matrix">' + esc(t('br.btnM')) + '</a><a class="btn btn-acc" href="#/real">' + esc(t('br.btnR')) + ' ' + ARROW + '</a></div></div>'
       + '</div></section>';
     html += footer();
     html += '</div>';
@@ -370,24 +400,24 @@
   }
 
   function viewAbout() {
-    var a = MXR.about;
+    var a = DATA().about;
     var html = '<div class="view"><div class="wrap">';
     html += '<div class="about-hero">'
-      + '<span class="kicker">04 · About the universe</span>'
-      + '<h1 class="display">Two worlds,<br>one <span class="grad">question.</span></h1>'
+      + '<span class="kicker">' + esc(t('ab.kicker')) + '</span>'
+      + '<h1 class="display">' + t('ab.title') + '</h1>'
       + '<p class="lead">' + esc(a.intro) + '</p>'
       + '</div>';
     html += '<div class="about-principles">' + a.principles.map(function (p) {
       return '<div class="principle"><span class="p-n">' + p.n + '</span><h3>' + esc(p.t) + '</h3><p>' + esc(p.d) + '</p></div>';
     }).join('') + '</div>';
     html += '<div class="about-grid">'
-      + '<div><h2 class="about-h">How this universe works</h2>'
+      + '<div><h2 class="about-h">' + esc(t('ab.how')) + '</h2>'
       + '<dl class="about-how">' + a.how.map(function (h) { return '<div><dt>' + esc(h[0]) + '</dt><dd>' + esc(h[1]) + '</dd></div>'; }).join('') + '</dl>'
       + '<p class="about-note">' + esc(a.note) + '</p></div>'
-      + '<div><div class="lib-head"><h2 class="about-h">The Library</h2><span class="lib-count" id="libCount"></span></div>'
+      + '<div><div class="lib-head"><h2 class="about-h">' + esc(t('ab.lib')) + '</h2><span class="lib-count" id="libCount"></span></div>'
       + '<div class="lib-search"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'
-      + '<label class="sr-only" for="libInput">Search the library</label>'
-      + '<input id="libInput" type="search" placeholder="Search topics, questions, philosophers…" autocomplete="off"></div>'
+      + '<label class="sr-only" for="libInput">' + esc(t('ab.searchAria')) + '</label>'
+      + '<input id="libInput" type="search" placeholder="' + esc(t('ab.searchPh')) + '" autocomplete="off"></div>'
       + '<div class="lib-results" id="libResults"></div></div>'
       + '</div>';
     html += finalCard(true);
@@ -396,45 +426,45 @@
     return html;
   }
 
-  function viewTopic(world, t) {
-    var d = MXR[world];
-    var idx = d.topics.indexOf(t);
+  function viewTopic(world, tp) {
+    var d = DATA()[world];
+    var idx = d.topics.indexOf(tp);
     var prev = d.topics[(idx - 1 + d.topics.length) % d.topics.length];
     var next = d.topics[(idx + 1) % d.topics.length];
-    var other = world === 'matrix' ? MXR.real : MXR.matrix;
+    var other = world === 'matrix' ? DATA().real : DATA().matrix;
     var crossT = null;
-    for (var i = 0; i < other.topics.length; i++) { if (other.topics[i].id === t.cross) { crossT = other.topics[i]; break; } }
-    var bq = MXR.bridge.questions[t.bridge];
-    var worldName = world === 'matrix' ? 'Matrix World' : 'Real World';
-    var otherName = world === 'matrix' ? 'Real World' : 'Matrix World';
+    for (var i = 0; i < other.topics.length; i++) { if (other.topics[i].id === tp.cross) { crossT = other.topics[i]; break; } }
+    var bq = DATA().bridge.questions[tp.bridge];
+    var worldName = world === 'matrix' ? t('common.matrixWorld') : t('common.realWorld');
+    var otherName = world === 'matrix' ? t('common.realWorld') : t('common.matrixWorld');
     var html = '<div class="view"><section class="topic-view"><div class="wrap">';
-    html += '<nav class="crumbs" aria-label="Breadcrumb"><a href="#/">Portal</a><span aria-hidden="true">/</span><a href="#/' + world + '">' + worldName + '</a><span aria-hidden="true">/</span><span>' + t.n + ' · ' + esc(t.title) + '</span></nav>';
+    html += '<nav class="crumbs" aria-label="' + esc(t('tp.crumbAria')) + '"><a href="#/">' + esc(t('common.portal')) + '</a><span aria-hidden="true">/</span><a href="#/' + world + '">' + esc(worldName) + '</a><span aria-hidden="true">/</span><span>' + tp.n + ' · ' + esc(tp.title) + '</span></nav>';
     html += '<header class="topic-head">'
-      + '<span class="kicker">' + esc(d.meta.name) + ' · Section ' + t.n + '</span>'
-      + '<h1 class="display topic-title">' + esc(t.title) + '</h1>'
-      + '<span class="topic-tag">' + esc(t.tag) + '</span>'
-      + '<p class="lead topic-lead">' + esc(t.lead) + '</p>'
+      + '<span class="kicker">' + esc(d.meta.name) + ' · ' + esc(t('tp.section')) + ' ' + tp.n + '</span>'
+      + '<h1 class="display topic-title">' + esc(tp.title) + '</h1>'
+      + '<span class="topic-tag">' + esc(tp.tag) + '</span>'
+      + '<p class="lead topic-lead">' + esc(tp.lead) + '</p>'
       + '</header>';
     html += '<div class="topic-grid2"><div class="topic-body">';
-    html += t.body.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
-    html += '<h2 class="topic-h">Key ideas</h2><ul class="keys">' + t.keys.map(function (k, k2) {
+    html += tp.body.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
+    html += '<h2 class="topic-h">' + esc(t('tp.keys')) + '</h2><ul class="keys">' + tp.keys.map(function (k, k2) {
       return '<li><span>0' + (k2 + 1) + '</span><div><b>' + esc(k[0]) + '</b>' + esc(k[1]) + '</div></li>';
     }).join('') + '</ul>';
     html += '</div><aside class="topic-side">';
-    html += '<div class="side-card"><span class="sc-label">Signals</span>' + t.stats.map(function (s) {
+    html += '<div class="side-card"><span class="sc-label">' + esc(t('tp.signals')) + '</span>' + tp.stats.map(function (s) {
       return '<div class="stat-row"><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span></div>';
     }).join('') + '</div>';
-    html += '<div class="side-card q-card"><span class="sc-label mut">Carry this question</span><p class="q-text">' + esc(t.question) + '</p></div>';
+    html += '<div class="side-card q-card"><span class="sc-label mut">' + esc(t('tp.carry')) + '</span><p class="q-text">' + esc(tp.question) + '</p></div>';
     if (crossT) {
-      html += '<a class="side-card cross-card" href="#/' + other.meta.id + '/' + crossT.id + '"><span class="sc-label">Same question · ' + otherName + '</span><b>' + esc(crossT.title) + '</b><span class="cc-go">Open in ' + otherName + ' ' + ARROW + '</span></a>';
+      html += '<a class="side-card cross-card" href="#/' + other.meta.id + '/' + crossT.id + '"><span class="sc-label">' + esc(t('tp.sameQ')) + esc(otherName) + '</span><b>' + esc(crossT.title) + '</b><span class="cc-go">' + esc(t('tp.openIn')) + esc(otherName) + ' ' + ARROW + '</span></a>';
     }
     if (bq) {
-      html += '<a class="side-card cross-card" href="#/bridge?q=' + t.bridge + '"><span class="sc-label">On the bridge</span><b>' + esc(bq.q) + '</b><span class="cc-go">See both sides ' + ARROW + '</span></a>';
+      html += '<a class="side-card cross-card" href="#/bridge?q=' + tp.bridge + '"><span class="sc-label">' + esc(t('tp.onBridge')) + '</span><b>' + esc(bq.q) + '</b><span class="cc-go">' + esc(t('tp.seeBoth')) + ' ' + ARROW + '</span></a>';
     }
     html += '</aside></div>';
-    html += '<nav class="topic-pager" aria-label="More sections in ' + worldName + '">'
-      + '<a class="pager-link" href="#/' + world + '/' + prev.id + '"><span>← Previous</span><b>' + esc(prev.title) + '</b></a>'
-      + '<a class="pager-link next" href="#/' + world + '/' + next.id + '"><span>Next →</span><b>' + esc(next.title) + '</b></a>'
+    html += '<nav class="topic-pager" aria-label="' + esc(t('tp.moreAria')) + esc(worldName) + '">'
+      + '<a class="pager-link" href="#/' + world + '/' + prev.id + '"><span>' + esc(t('common.prev')) + '</span><b>' + esc(prev.title) + '</b></a>'
+      + '<a class="pager-link next" href="#/' + world + '/' + next.id + '"><span>' + esc(t('common.next')) + '</span><b>' + esc(next.title) + '</b></a>'
       + '</nav>';
     html += '</div></section></div>';
     html += footer();
@@ -444,7 +474,7 @@
   /* ------------------------------------------------------------------------
      Render
      ------------------------------------------------------------------------ */
-  function render(route) {
+  function render(route, keepScroll) {
     stopScene();
 
     var theme = route.world === 'about' ? 'bridge' : route.world;
@@ -461,30 +491,73 @@
     var html = '';
     if (route.world === 'portal') {
       html = viewPortal();
-      document.title = 'MATRIX × REALITY — Two Worlds. One Existence.';
+      document.title = t('title.portal');
     } else if (route.world === 'matrix' || route.world === 'real') {
-      var d = MXR[route.world];
+      var d = DATA()[route.world];
       if (route.topicId) {
-        var t = findTopic(route.world, route.topicId);
-        html = viewTopic(route.world, t);
-        document.title = t.title + ' — ' + tc(d.meta.name) + ' · MATRIX × REALITY';
+        var tp = findTopic(route.world, route.topicId);
+        html = viewTopic(route.world, tp);
+        document.title = tp.title + ' — ' + tc(d.meta.name) + ' · MATRIX × REALITY';
       } else {
         html = viewWorld(route.world);
         document.title = tc(d.meta.name) + ' — ' + tc(d.meta.tag) + ' · MATRIX × REALITY';
       }
     } else if (route.world === 'bridge') {
       html = viewBridge();
-      document.title = 'The Bridge — Between Two Worlds · MATRIX × REALITY';
+      document.title = t('title.bridge');
     } else {
       html = viewAbout();
-      document.title = 'About the Universe · MATRIX × REALITY';
+      document.title = t('title.about');
     }
 
+    var keepY = keepScroll ? (window.pageYOffset || 0) : 0;
     app.innerHTML = html;
-    jumpTop();
+    if (keepScroll) {
+      root.style.scrollBehavior = 'auto';
+      window.scrollTo(0, keepY);
+      root.style.scrollBehavior = '';
+    } else {
+      jumpTop();
+    }
     initView(route);
     if (refreshChrome) { refreshChrome(); }
     try { app.focus({ preventScroll: true }); } catch (e) { /* older browsers */ }
+  }
+
+  /* ------------------------------------------------------------------------
+     Language: static chrome strings + switching
+     ------------------------------------------------------------------------ */
+  function applyStatic() {
+    root.lang = LANG;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (el) {
+      el.textContent = t(el.getAttribute('data-i18n'));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-aria]'), function (el) {
+      el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria')));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#langBtn [data-lang]'), function (el) {
+      el.classList.toggle('on', el.getAttribute('data-lang') === LANG);
+    });
+    var sl = document.querySelector('#soundBtn .snd-label');
+    if (sl) {
+      sl.textContent = sndState === 'on' ? t('hdr.soundOn') : (sndState === 'none' ? t('hdr.noAudio') : t('hdr.soundOff'));
+    }
+    var menu = document.getElementById('mmenu');
+    var mbtn = document.getElementById('menuBtn');
+    if (menu && mbtn && menu.classList.contains('open')) {
+      mbtn.setAttribute('aria-label', t('hdr.menuClose'));
+    }
+  }
+
+  function setLang(lang) {
+    lang = lang === 'en' ? 'en' : 'ne';
+    if (lang === LANG) { return; }
+    LANG = lang;
+    try { localStorage.setItem('mxr.lang', lang); } catch (e) { /* ignore */ }
+    LIB = null;
+    applyStatic();
+    var r = parseRoute();
+    if (r) { render(r, true); }
   }
 
   function initView(route) {
@@ -1066,26 +1139,28 @@
     var input = document.getElementById('chatInput');
     var chips = document.getElementById('chatChips');
     if (!log || !form || !input) { return; }
-    log.innerHTML = '<div class="msg msg-ai">' + esc(MXR.chat.intro) + '</div>';
+    var d = DATA();
+    log.innerHTML = '<div class="msg msg-ai">' + esc(d.chat.intro) + '</div>';
 
     function scroll() { log.scrollTop = log.scrollHeight; }
     function add(cls, text) {
-      var d = document.createElement('div');
-      d.className = 'msg ' + cls;
-      d.textContent = text;
-      log.appendChild(d);
+      var el = document.createElement('div');
+      el.className = 'msg ' + cls;
+      el.textContent = text;
+      log.appendChild(el);
       scroll();
-      return d;
+      return el;
     }
     function answer(text) {
-      var t = ' ' + text.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ') + ' ';
+      /* keep Latin letters, digits and Devanagari (U+0900–U+097F) so Nepali prompts match */
+      var norm = ' ' + text.toLowerCase().replace(/[^a-z0-9\u0900-\u097F\s]/g, ' ').replace(/\s+/g, ' ') + ' ';
       var best = null, bestScore = 0;
-      MXR.chat.kb.forEach(function (item) {
+      d.chat.kb.forEach(function (item) {
         var sc = 0;
-        item.k.forEach(function (k) { if (t.indexOf(k) >= 0) { sc += k.length; } });
+        item.k.forEach(function (k) { if (norm.indexOf(k) >= 0) { sc += k.length; } });
         if (sc > bestScore) { bestScore = sc; best = item; }
       });
-      return best ? best.a : MXR.chat.fallback;
+      return best ? best.a : d.chat.fallback;
     }
     function ask(text) {
       text = String(text || '').trim();
@@ -1143,17 +1218,17 @@
     function render() {
       var p1 = predict(), p0 = 1 - p1;
       if (!bits) {
-        bitsEl.innerHTML = '<span class="pred-empty">No bits yet — feed 0 or 1 to begin</span>';
+        bitsEl.innerHTML = '<span class="pred-empty">' + esc(t('lm.predEmpty')) + '</span>';
       } else {
         var tail = bits.slice(-48);
         bitsEl.innerHTML = tail.split('').map(function (ch, i) {
           return '<b' + (i === tail.length - 1 ? ' class="last"' : '') + '>' + ch + '</b>';
         }).join('');
       }
-      var rows = [['Next bit · 0', p0], ['Next bit · 1', p1]];
+      var rows = [[t('lm.next0'), p0], [t('lm.next1'), p1]];
       barsEl.innerHTML = rows.map(function (r) {
         var pct = Math.round(r[1] * 100);
-        return '<div class="pred-row"><span class="pred-k">' + r[0] + '</span><span class="pred-track"><i style="width:' + pct + '%"></i></span><b>' + pct + '%</b></div>';
+        return '<div class="pred-row"><span class="pred-k">' + esc(r[0]) + '</span><span class="pred-track"><i style="width:' + pct + '%"></i></span><b>' + pct + '%</b></div>';
       }).join('');
     }
     card.addEventListener('click', function (e) {
@@ -1173,13 +1248,14 @@
     var track = document.getElementById('tlTrack');
     var detail = document.getElementById('tlDetail');
     if (!track || !detail) { return; }
-    track.innerHTML = MXR.timeline.map(function (t, i) {
-      return '<button class="tl-year' + (i === 0 ? ' active' : '') + '" type="button" data-y="' + i + '" aria-pressed="' + (i === 0 ? 'true' : 'false') + '">' + t.year + '</button>';
+    var d = DATA();
+    track.innerHTML = d.timeline.map(function (item, i) {
+      return '<button class="tl-year' + (i === 0 ? ' active' : '') + '" type="button" data-y="' + i + '" aria-pressed="' + (i === 0 ? 'true' : 'false') + '">' + esc(item.year) + '</button>';
     }).join('');
     function show(i) {
-      var t = MXR.timeline[i];
-      if (!t) { return; }
-      detail.innerHTML = '<span class="tl-yr">' + t.year + ' · forecast</span><h3>' + esc(t.title) + '</h3><p>' + esc(t.text) + '</p>';
+      var item = d.timeline[i];
+      if (!item) { return; }
+      detail.innerHTML = '<span class="tl-yr">' + esc(item.year) + ' ' + esc(t('lm.forecast')) + '</span><h3>' + esc(item.title) + '</h3><p>' + esc(item.text) + '</p>';
       Array.prototype.forEach.call(track.children, function (btn, k) {
         btn.classList.toggle('active', k === i);
         btn.setAttribute('aria-pressed', k === i ? 'true' : 'false');
@@ -1205,19 +1281,19 @@
     var desc = document.getElementById('scaleDesc');
     var pow = document.getElementById('scalePow');
     if (!range || !orb) { return; }
-    var stops = MXR.scale, lo = stops[0].log, hi = stops[stops.length - 1].log;
+    var stops = DATA().scale, lo = stops[0].log, hi = stops[stops.length - 1].log;
     function show(i) {
       var s = stops[i];
       if (!s) { return; }
-      var t = (s.log - lo) / (hi - lo);
-      var o = Math.round(22 + t * 104), a = Math.round(76 + t * 64), b = Math.round(112 + t * 94);
+      var k = (s.log - lo) / (hi - lo);
+      var o = Math.round(22 + k * 104), a = Math.round(76 + k * 64), b = Math.round(112 + k * 94);
       orb.style.width = o + 'px'; orb.style.height = o + 'px';
       if (r1) { r1.style.width = a + 'px'; r1.style.height = a + 'px'; }
       if (r2) { r2.style.width = b + 'px'; r2.style.height = b + 'px'; }
       if (label) { label.textContent = s.label; }
       if (size) { size.textContent = s.size; }
       if (desc) { desc.textContent = s.desc; }
-      if (pow) { pow.innerHTML = '≈ 10<sup>' + (Math.round(s.log * 100) / 100) + '</sup> metres across'; }
+      if (pow) { pow.innerHTML = '≈ 10<sup>' + (Math.round(s.log * 100) / 100) + '</sup> ' + esc(t('lr.metres')); }
       range.setAttribute('aria-valuetext', s.label + ', ' + s.size);
     }
     range.addEventListener('input', function () { show(+range.value); });
@@ -1228,8 +1304,9 @@
     var grid = document.getElementById('philGrid');
     var detail = document.getElementById('philDetail');
     if (!grid || !detail) { return; }
+    var d = DATA();
     function show(i) {
-      var p = MXR.philosophers[i];
+      var p = d.philosophers[i];
       if (!p) { return; }
       detail.innerHTML = '<span class="phil-name">' + esc(p.name) + ' · ' + esc(p.years) + '</span>'
         + '<p class="phil-quote">' + esc(p.quote) + '</p>'
@@ -1263,13 +1340,14 @@
     var chips = document.getElementById('weatherChips');
     var detail = document.getElementById('weatherDetail');
     if (!chips || !detail) { return; }
+    var d = DATA();
     function show(i) {
-      var e = MXR.emotions[i];
+      var e = d.emotions[i];
       if (!e) { return; }
       detail.innerHTML = '<div class="wd-name">' + esc(e.name) + '</div>'
-        + '<div class="wd-row"><span>Signal</span><p>' + esc(e.signal) + '</p></div>'
-        + '<div class="wd-row"><span>What it needs</span><p>' + esc(e.need) + '</p></div>'
-        + '<div class="wd-row try"><span>Try this</span><p>' + esc(e.practice) + '</p></div>';
+        + '<div class="wd-row"><span>' + esc(t('lr.signal')) + '</span><p>' + esc(e.signal) + '</p></div>'
+        + '<div class="wd-row"><span>' + esc(t('lr.need')) + '</span><p>' + esc(e.need) + '</p></div>'
+        + '<div class="wd-row try"><span>' + esc(t('lr.try')) + '</span><p>' + esc(e.practice) + '</p></div>';
       Array.prototype.forEach.call(chips.children, function (c, k) {
         c.classList.toggle('active', k === i);
         c.setAttribute('aria-pressed', k === i ? 'true' : 'false');
@@ -1289,39 +1367,46 @@
     var status = document.getElementById('dailyStatus');
     var next = document.getElementById('dailyNext');
     if (!qEl || !note) { return; }
+    var d = DATA();
     var now = new Date();
     function pad(n) { return (n < 10 ? '0' : '') + n; }
     var iso = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
     var dayOfYear = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(now.getFullYear(), 0, 1)) / 86400000) + 1;
-    var idx = dayOfYear % MXR.daily.length;
+    var idx = dayOfYear % d.daily.length;
     var saveTimer = 0;
-    if (dateEl) { dateEl.textContent = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
+    if (dateEl) {
+      try {
+        dateEl.textContent = now.toLocaleDateString(LANG === 'ne' ? 'ne-NP' : 'en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      } catch (e) {
+        dateEl.textContent = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      }
+    }
 
     function key() { return 'mxr.daily.' + iso + '.' + idx; }
     function read() { try { return localStorage.getItem(key()); } catch (e) { return null; } }
     function write(v) { try { localStorage.setItem(key(), v); return true; } catch (e) { return false; } }
-    function stamp() { var d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+    function stamp() { var dd = new Date(); return pad(dd.getHours()) + ':' + pad(dd.getMinutes()); }
     function setStatus(txt, ok) {
       if (!status) { return; }
       status.textContent = txt;
       status.className = 'daily-status' + (ok ? ' ok' : '');
     }
     function load() {
-      qEl.textContent = MXR.daily[idx];
+      qEl.textContent = d.daily[idx];
       var v = read() || '';
       note.value = v;
-      if (v.trim()) { setStatus('Saved in this browser', true); }
-      else { setStatus('Nothing written yet — one honest line is enough'); }
+      if (v.trim()) { setStatus(t('lr.stSaved'), true); }
+      else { setStatus(t('lr.stEmpty')); }
     }
     function save() {
       var v = note.value;
-      if (!v.trim()) { write(''); setStatus('Nothing written yet — one honest line is enough'); return; }
+      if (!v.trim()) { write(''); setStatus(t('lr.stEmpty')); return; }
       var ok = write(v);
-      setStatus(ok ? 'Saved · ' + stamp() : 'Could not save — storage unavailable', ok);
+      setStatus(ok ? t('lr.stOk') + stamp() : t('lr.stFail'), ok);
     }
     note.addEventListener('input', function () {
       clearTimeout(saveTimer);
-      setStatus('Saving…', false);
+      setStatus(t('lr.stSaving'), false);
       saveTimer = setTimeout(save, 450);
     });
     note.addEventListener('blur', function () { clearTimeout(saveTimer); save(); });
@@ -1329,7 +1414,7 @@
       next.addEventListener('click', function () {
         clearTimeout(saveTimer);
         if (note.value.trim()) { save(); }
-        idx = (idx + 1) % MXR.daily.length;
+        idx = (idx + 1) % d.daily.length;
         load();
       });
     }
@@ -1368,26 +1453,27 @@
   var LIB = null;
   function libIndex() {
     if (LIB) { return LIB; }
+    var d = DATA();
     var out = [];
     ['matrix', 'real'].forEach(function (w) {
-      var d = MXR[w];
-      d.topics.forEach(function (t) {
+      var wd = d[w];
+      wd.topics.forEach(function (tp) {
         out.push({
-          w: w, title: t.title, sub: tc(d.meta.name) + ' · ' + t.tag, href: '#/' + w + '/' + t.id,
-          hay: (t.title + ' ' + t.tag + ' ' + t.blurb + ' ' + t.lead + ' ' + t.body.join(' ') + ' ' + t.keys.map(function (k) { return k[0] + ' ' + k[1]; }).join(' ')).toLowerCase()
+          w: w, title: tp.title, sub: tc(wd.meta.name) + ' · ' + tp.tag, href: '#/' + w + '/' + tp.id,
+          hay: (tp.title + ' ' + tp.tag + ' ' + tp.blurb + ' ' + tp.lead + ' ' + tp.body.join(' ') + ' ' + tp.keys.map(function (k) { return k[0] + ' ' + k[1]; }).join(' ')).toLowerCase()
         });
       });
     });
-    MXR.bridge.questions.forEach(function (q, i) {
+    d.bridge.questions.forEach(function (q, i) {
       out.push({
-        w: 'bridge', title: q.q, sub: 'The Bridge · ' + q.theme, href: '#/bridge?q=' + i,
+        w: 'bridge', title: q.q, sub: t('lib.bridgeSub') + q.theme, href: '#/bridge?q=' + i,
         hay: (q.q + ' ' + q.theme + ' ' + q.matrix + ' ' + q.real + ' ' + q.synthesis).toLowerCase()
       });
     });
-    MXR.philosophers.forEach(function (p) {
+    d.philosophers.forEach(function (p) {
       out.push({
-        w: 'real', title: p.name, sub: 'Philosopher · Real World', href: '#/real/philosophy',
-        hay: (p.name + ' philosopher ' + p.quote + ' ' + p.idea + ' ' + p.ask).toLowerCase()
+        w: 'real', title: p.name, sub: t('lib.philSub'), href: '#/real/philosophy',
+        hay: (p.name + ' ' + t('lib.philHay') + ' ' + p.quote + ' ' + p.idea + ' ' + p.ask).toLowerCase()
       });
     });
     LIB = out;
@@ -1423,11 +1509,11 @@
       }
       if (count) {
         count.textContent = q
-          ? (list.length + (list.length === 1 ? ' match' : ' matches'))
-          : (all.length + ' entries · 3 worlds');
+          ? (list.length + (list.length === 1 ? t('lib.match') : t('lib.matches')))
+          : (all.length + t('lib.entries'));
       }
       if (!list.length) {
-        results.innerHTML = '<div class="lib-empty">Nothing in the archive matches “' + esc(q) + '”. Try “consciousness”, “simulation”, “time”, “meaning”, “Socrates” or “robot”.</div>';
+        results.innerHTML = '<div class="lib-empty">' + esc(t('lib.emptyA')) + esc(q) + esc(t('lib.emptyB')) + '</div>';
         return;
       }
       results.innerHTML = list.map(function (e) {
@@ -1576,7 +1662,8 @@
 
     btn.addEventListener('click', function () {
       if (!ctx && !build()) {
-        if (label) { label.textContent = 'No audio'; }
+        sndState = 'none';
+        if (label) { label.textContent = t('hdr.noAudio'); }
         return;
       }
       on = !on;
@@ -1591,7 +1678,8 @@
         }
       } catch (e) { /* ignore */ }
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      if (label) { label.textContent = on ? 'Sound on' : 'Sound off'; }
+      sndState = on ? 'on' : 'off';
+      if (label) { label.textContent = t(on ? 'hdr.soundOn' : 'hdr.soundOff'); }
     });
   }
 
@@ -1627,7 +1715,7 @@
       if (!btn || !menu) { return; }
       menu.classList.toggle('open', open);
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      btn.setAttribute('aria-label', open ? t('hdr.menuClose') : t('hdr.menuOpen'));
       menu.setAttribute('aria-hidden', open ? 'false' : 'true');
       document.body.style.overflow = open ? 'hidden' : '';
     }
@@ -1664,12 +1752,21 @@
       });
     }
 
+    var langBtn = document.getElementById('langBtn');
+    if (langBtn) {
+      langBtn.addEventListener('click', function (e) {
+        var s = e.target.closest ? e.target.closest('[data-lang]') : null;
+        setLang(s ? s.getAttribute('data-lang') : (LANG === 'ne' ? 'en' : 'ne'));
+      });
+    }
+
     initSound();
   }
 
   /* ------------------------------------------------------------------------
      Boot
      ------------------------------------------------------------------------ */
+  applyStatic();
   initRain();
   initChrome();
   window.addEventListener('hashchange', onRouteChange);

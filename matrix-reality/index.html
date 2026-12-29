@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-world="portal">
+<html lang="ne" data-world="portal">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MATRIX × REALITY — Two Worlds. One Existence.</title>
-  <meta name="description" content="MATRIX × REALITY is an interactive sci-fi knowledge universe: choose between Matrix World (AI, simulation, cyber, the digital brain) and Real World (philosophy, consciousness, nature, life and death), then cross The Bridge between them.">
+  <title>MATRIX × REALITY — दुई संसार। एउटै अस्तित्व।</title>
+  <meta name="description" content="MATRIX × REALITY — an interactive sci-fi knowledge universe in Nepali and English: choose between Matrix World (AI, simulation, cyber, the digital brain) and Real World (philosophy, consciousness, nature, life and death), then cross The Bridge between them.">
   <meta name="theme-color" content="#020503">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23020503'/%3E%3Crect x='11' y='13' width='20' height='38' rx='4' fill='%233dffa2'/%3E%3Crect x='33' y='13' width='20' height='38' rx='4' fill='%23f0b563'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23b07cff'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/fonts/fonts.css">
@@ -12,7 +12,7 @@
 </head>
 <body>
 
-  <a class="skip-link" href="#app">Skip to content</a>
+  <a class="skip-link" href="#app" data-i18n="hdr.skip">Skip to content</a>
 
   <canvas id="bgRain" class="bg-rain" aria-hidden="true"></canvas>
   <div class="atmo" aria-hidden="true"></div>
@@ -22,7 +22,7 @@
 
   <!-- Header -->
   <header class="hdr" id="hdr">
-    <a class="hdr-brand" href="#/" aria-label="MATRIX × REALITY — back to the portal">
+    <a class="hdr-brand" href="#/" aria-label="MATRIX × REALITY — back to the portal" data-i18n-aria="hdr.brandAria">
       <span class="hdr-mark" aria-hidden="true">
         <svg viewBox="0 0 40 40" width="30" height="30" fill="none">
           <rect x="5" y="7" width="13" height="26" rx="3" fill="#3dffa2"/>
@@ -34,19 +34,22 @@
     </a>
 
     <nav class="hdr-nav" aria-label="Primary">
-      <a href="#/" data-nav="portal">Portal</a>
-      <a href="#/matrix" data-nav="matrix">Matrix</a>
-      <a href="#/real" data-nav="real">Real</a>
-      <a href="#/bridge" data-nav="bridge">Bridge</a>
-      <a href="#/about" data-nav="about">About</a>
+      <a href="#/" data-nav="portal" data-i18n="hdr.portal">Portal</a>
+      <a href="#/matrix" data-nav="matrix" data-i18n="hdr.matrix">Matrix</a>
+      <a href="#/real" data-nav="real" data-i18n="hdr.real">Real</a>
+      <a href="#/bridge" data-nav="bridge" data-i18n="hdr.bridge">Bridge</a>
+      <a href="#/about" data-nav="about" data-i18n="hdr.about">About</a>
     </nav>
 
     <div class="hdr-right">
-      <button class="sound-btn" id="soundBtn" type="button" aria-pressed="false" aria-label="Toggle ambient sound">
-        <span class="snd-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        <span class="snd-label">Sound off</span>
+      <button class="lang-btn" id="langBtn" type="button" aria-label="Switch language — नेपाली / English" data-i18n-aria="hdr.langAria" title="नेपाली / English">
+        <span class="lg-ne" data-lang="ne" lang="ne">नेपाली</span><span class="lg-en" data-lang="en" lang="en">EN</span>
       </button>
-      <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mmenu">
+      <button class="sound-btn" id="soundBtn" type="button" aria-pressed="false" aria-label="Toggle ambient sound" data-i18n-aria="hdr.soundAria">
+        <span class="snd-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="snd-label" data-i18n="hdr.soundOff">Sound off</span>
+      </button>
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" data-i18n-aria="hdr.menuOpen" aria-expanded="false" aria-controls="mmenu">
         <span></span><span></span>
       </button>
     </div>
@@ -54,28 +57,31 @@
 
   <div class="mmenu" id="mmenu" aria-hidden="true">
     <nav aria-label="Mobile">
-      <a href="#/"><span>00</span>Portal</a>
-      <a href="#/matrix"><span>01</span>Matrix World</a>
-      <a href="#/real"><span>02</span>Real World</a>
-      <a href="#/bridge"><span>03</span>The Bridge</a>
-      <a href="#/about"><span>04</span>About the Universe</a>
+      <a href="#/"><span>00</span><b data-i18n="menu.portal">Portal</b></a>
+      <a href="#/matrix"><span>01</span><b data-i18n="menu.matrix">Matrix World</b></a>
+      <a href="#/real"><span>02</span><b data-i18n="menu.real">Real World</b></a>
+      <a href="#/bridge"><span>03</span><b data-i18n="menu.bridge">The Bridge</b></a>
+      <a href="#/about"><span>04</span><b data-i18n="menu.about">About the Universe</b></a>
     </nav>
     <div class="mmenu-foot">
-      <span>Two worlds · One existence</span>
-      <span>Infinite questions</span>
+      <span data-i18n="menu.foot1">Two worlds · One existence</span>
+      <span data-i18n="menu.foot2">Infinite questions</span>
     </div>
   </div>
 
   <main id="app" tabindex="-1"></main>
 
   <noscript>
-    <div style="padding:120px 24px;text-align:center;font-family:monospace;color:#3dffa2;background:#020503;min-height:100vh">
-      MATRIX × REALITY needs JavaScript to render its worlds. Please enable it and reload.
+    <div style="padding:120px 24px;text-align:center;font-family:monospace;color:#3dffa2;background:#020503;min-height:100vh;line-height:1.7">
+      MATRIX × REALITY needs JavaScript to render its worlds. Please enable it and reload.<br>
+      MATRIX × REALITY का संसारहरू देखाउन JavaScript आवश्यक छ। कृपया यसलाई खोलेर पृष्ठ पुनः लोड गर्नुहोस्।
     </div>
   </noscript>
 
   <script src="assets/vendor/three.min.js"></script>
   <script src="assets/data.js"></script>
+  <script src="assets/data-ne.js"></script>
+  <script src="assets/i18n.js"></script>
   <script src="assets/app.js"></script>
 </body>
 </html>
